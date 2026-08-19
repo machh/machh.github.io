@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能视频监控系统 Pro</title>
+    
+    <!-- MathJax -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)'], ['$$', '$$'], ['\\[', '\\]']], 
+                displayMath: []
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    
+    <style>
+        /* --- CSS 变量系统 --- */
+        :root {
+            --bg-dark: #0f1215;
+            --bg-panel: #1b2028;
+            --bg-header: #262c36;
+            --bg-hover: #2c3440;
+            --primary-color: #3d8bfd;
+            --primary-glow: rgba(61, 139, 253, 0.3);
+            --text-main: #e0e0e0;
+            --text-muted: #8b9bb4;
+            --border-color: #2f3846;
+            --danger-color: #ff4d4f;
+            --success-color: #28a745;
+            --max-width: 1200px;
+            --section-spacing: 80px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* --- 容器系统 --- */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .container-wide {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* --- Hero Section --- */
+        .hero-section {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 20px;
+            background: linear-gradient(135deg, rgba(61, 139, 253, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 50%, rgba(61, 139, 253, 0.05) 0%, transparent 50%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(47, 56, 70, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(47, 56, 70, 0.3) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.3;
+        }
+
+        .hero-logo {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--primary-color), #2563eb);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px var(--primary-glow);
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-muted);
+            margin-bottom: 45px;
+            max-width: 700px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            max-width: 1100px;
+            width: 100%;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px 24px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary-color);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4), 0 0 20px var(--primary-glow);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .feature-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* --- Section 通用样式 --- */
+        section {
+            padding: var(--section-spacing) 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 18px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), #2563eb);
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 750px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* --- 内容区块 --- */
+        .content-block {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 50px;
+            margin-bottom: 40px;
+        }
+
+        .content-text h2 {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 22px;
+            font-weight: 700;
+        }
+
+        .content-text h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-top: 32px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .content-text p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.8;
+        }
+
+        .content-text ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 20px;
+        }
+
+        .content-text ul li {
+            font-size: 1.02rem;
+            color: var(--text-muted);
+            padding: 10px 0 10px 28px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .content-text ul li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .content-text strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* --- 图片展示 --- */
+        .image-showcase {
+            margin: 50px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #000;
+        }
+
+        .image-showcase img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .image-item {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #000;
+        }
+
+        .image-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .image-caption {
+            padding: 16px 20px;
+            background: var(--bg-panel);
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* --- 双栏布局 --- */
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: start;
+            margin: 40px 0;
+        }
+
+        @media (max-width: 900px) {
+            .two-column-layout {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+        }
+
+        /* --- 技术规格表格 --- */
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: var(--bg-panel);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .specs-table th,
+        .specs-table td {
+            padding: 18px 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .specs-table th {
+            background: var(--bg-header);
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .specs-table td {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .specs-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .specs-table tr:hover td {
+            background: var(--bg-hover);
+        }
+
+        /* --- 标签/徽章 --- */
+        .tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(61, 139, 253, 0.15);
+            color: var(--primary-color);
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border-color);
+            padding: 60px 0 40px;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .footer-info {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .footer-contact {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .footer-contact p {
+            margin: 8px 0;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* --- 响应式设计 --- */
+        @media (max-width: 768px) {
+            .container, .container-wide {
+                padding: 0 20px;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .content-block {
+                padding: 30px 24px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 50px 0;
+            }
+        }
+
+        /* --- 滚动动画 --- */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        /* --- 高亮文本 --- */
+        .highlight {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* --- 分隔线 --- */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 60px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero-section">
+        <div class="hero-logo">🎥</div>
+        <h1 class="hero-title">智能视频监控系统 Pro</h1>
+        <p class="hero-subtitle">
+            一款企业级智能视频监控解决方案，集成实时监控、历史回放、电子地图三大核心功能模块
+        </p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <span class="feature-icon">🎥</span>
+                <div class="feature-title">多画面分屏监控</div>
+                <div class="feature-desc">支持 1/4/8/9 分屏灵活布局，满足不同场景的监控需求</div>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📂</span>
+                <div class="feature-title">智能历史回放</div>
+                <div class="feature-desc">时间轴精准定位，多倍速播放，逐帧控制</div>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🗺️</span>
+                <div class="feature-title">设备地图可视化</div>
+                <div class="feature-desc">摄像头位置一目了然，地理信息集成</div>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">⚡</span>
+                <div class="feature-title">高性能渲染</div>
+                <div class="feature-desc">流畅的视频流处理能力，低延迟高帧率</div>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📱</span>
+                <div class="feature-title">响应式设计</div>
+                <div class="feature-desc">完美适配桌面与移动端设备</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 视频监控功能 ==================== -->
+    <section id="video-monitoring">
+        <div class="container-wide">
+            <div class="section-header">
+                <h2 class="section-title">实时视频监控</h2>
+                <p class="section-subtitle">
+                    强大的多窗口视频监控能力，灵活的布局切换，专业的设备管理
+                </p>
+            </div>
+
+            <div class="two-column-layout">
+                <div class="content-text">
+                    <h3>多窗口布局系统</h3>
+                    <p>
+                        系统提供<span class="highlight">四种分屏模式</span>：1分屏、4分屏、8分屏、9分屏，
+                        可根据实际监控需求灵活选择。每个视频窗口独立可控，支持单击选中、双击全屏操作。
+                    </p>
+
+                    <h3>设备树管理</h3>
+                    <p>
+                        左侧边栏以<span class="highlight">树形结构</span>组织所有监控设备，按区域分组（如A栋、B栋），
+                        支持展开/折叠操作。点击设备节点可快速将其视频流加载到选中的监控窗口中。
+                    </p>
+
+                    <h3>专业控制面板</h3>
+                    <ul>
+                        <li>一键切换布局模式（1/4/8/9分屏）</li>
+                        <li>音频开关控制，避免多路干扰</li>
+                        <li>全屏模式，沉浸式监控体验</li>
+                        <li>窗口最大化，聚焦重点区域</li>
+                    </ul>
+                </div>
+
+                <div class="image-showcase">
+                    <img src="/api/placeholder/650/480" alt="视频监控主界面">
+                    <div class="image-caption">4分屏布局 · 设备树导航 · 专业工具栏</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 侧边栏特性 ==================== -->
+    <section id="sidebar-feature">
+        <div class="container-wide">
+            <div class="section-header">
+                <h2 class="section-title">智能侧边栏设计</h2>
+                <p class="section-subtitle">
+                    空间优化的可折叠侧边栏，流畅的交互体验
+                </p>
+            </div>
+
+            <div class="content-block">
+                <div class="content-text">
+                    <h3>空间优化机制</h3>
+                    <p>
+                        采用专业的<span class="highlight">侧边栏折叠机制</span>，点击边缘的收缩按钮即可将设备树完全隐藏，
+                        最大化视频监控区域。再次点击即可恢复，300ms 流畅过渡动画。
+                    </p>
+
+                    <h3>树形导航结构</h3>
+                    <p>
+                        设备按层级组织：
+                    </p>
+                    <ul>
+                        <li><strong>文件夹图标</strong>表示区域分组（如 A栋、B栋）</li>
+                        <li><strong>摄像头图标</strong>表示具体设备（如 IPC-01、IPC-02）</li>
+                        <li><strong>箭头指示器</strong>清晰标识节点展开状态</li>
+                        <li><strong>蓝色左边框</strong>强调当前选中项</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="image-grid">
+                <div class="image-item">
+                    <img src="/api/placeholder/550/380" alt="侧边栏展开状态">
+                    <div class="image-caption">展开状态：完整的设备树层级结构</div>
+                </div>
+                <div class="image-item">
+                    <img src="/api/placeholder/550/380" alt="侧边栏折叠状态">
+                    <div class="image-caption">折叠状态：最大化视频显示区域</div>
+                </div>
+            </div>
+
+            <div class="content-block" style="margin-top: 40px;">
+                <div class="content-text">
+                    <h3>交互体验设计</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 25px;">
+                        <div style="background: var(--bg-dark); padding: 24px; border-radius: 10px; border: 1px solid var(--border-color);">
+                            <div style="font-size: 1.8rem; margin-bottom: 10px;">🖱️ 单击</div>
+                            <div style="color: var(--text-muted); font-size: 0.98rem;">选中设备并高亮显示</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 24px; border-radius: 10px; border: 1px solid var(--border-color);">
+                            <div style="font-size: 1.8rem; margin-bottom: 10px;">🖱️🖱️ 双击</div>
+                            <div style="color: var(--text-muted); font-size: 0.98rem;">立即在当前窗口播放视频流</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 24px; border-radius: 10px; border: 1px solid var(--border-color);">
+                            <div style="font-size: 1.8rem; margin-bottom: 10px;">⌨️ 键盘</div>
+                            <div style="color: var(--text-muted); font-size: 0.98rem;">支持键盘导航和无障碍访问</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 历史录像回放 ==================== -->
+    <section id="history-playback">
+        <div class="container-wide">
+            <div class="section-header">
+                <h2 class="section-title">历史录像回放</h2>
+                <p class="section-subtitle">
+                    专业级时间轴控制系统，精准定位每一秒
+                </p>
+            </div>
+
+            <div class="image-showcase" style="margin-bottom: 50px;">
+                <img src="/api/placeholder/1200/650" alt="历史录像回放界面">
+                <div class="image-caption">完整的历史录像回放工作区</div>
+            </div>
+
+            <div class="two-column-layout">
+                <div class="content-text">
+                    <h3>文件筛选系统</h3>
+                    <p>
+                        左侧筛选面板支持按<span class="highlight">摄像头</span>和<span class="highlight">日期</span>双重过滤，
+                        快速定位目标录像文件。文件列表清晰显示：
+                    </p>
+                    <ul>
+                        <li>完整文件名（含摄像头编号和时间戳）</li>
+                        <li>录制起始时间</li>
+                        <li>录像时长</li>
+                    </ul>
+
+                    <h3>OSD 信息叠加</h3>
+                    <p>
+                        播放时自动显示摄像头名称和<span class="tag">回放</span>状态标签，
+                        便于识别当前查看的内容来源。
+                    </p>
+                </div>
+
+                <div class="content-text">
+                    <h3>时间轴控制面板</h3>
+                    <p>
+                        底部时间轴采用专业级设计：
+                    </p>
+                    <ul>
+                        <li><span class="highlight">绿色分段条</span>：可视化显示录像片段的时间分布</li>
+                        <li><span class="highlight">进度指示器</span>：实时跟踪播放位置，支持拖拽跳转</li>
+                        <li><span class="highlight">精确时间显示</span>：HH:MM:SS 格式化展示</li>
+                    </ul>
+
+                    <h3>完整播放控制</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+                        <span class="tag">▶️ 播放/暂停</span>
+                        <span class="tag">⏹ 停止重置</span>
+                        <span class="tag">⏪ 慢放 (0.25x)</span>
+                        <span class="tag">⏩ 快进 (4x)</span>
+                        <span class="tag">⏮ 上一帧</span>
+                        <span class="tag">⏭ 下一帧</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 电子地图 ==================== -->
+    <section id="map-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">电子地图</h2>
+                <p class="section-subtitle">
+                    设备地理分布可视化，空间维度统一管理
+                </p>
+            </div>
+
+            <div class="image-showcase" style="max-width: 900px; margin: 0 auto 50px;">
+                <img src="/api/placeholder/900/550" alt="电子地图界面">
+                <div class="image-caption">设备位置可视化 · 工程制图网格背景</div>
+            </div>
+
+            <div class="content-block">
+                <div class="content-text">
+                    <h3>核心功能</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 30px;">
+                        <div>
+                            <h4 style="color: var(--primary-color); font-size: 1.2rem; margin-bottom: 12px;">📍 可视化定位</h4>
+                            <p style="color: var(--text-muted);">
+                                以图形化方式展示所有摄像头的物理位置，使用地图标记点标注每个设备的安装地点。
+                                鼠标悬停可查看设备编号和名称。
+                            </p>
+                        </div>
+                        <div>
+                            <h4 style="color: var(--primary-color); font-size: 1.2rem; margin-bottom: 12px;">📐 网格背景</h4>
+                            <p style="color: var(--text-muted);">
+                                采用专业的工程制图风格网格背景，便于估算相对距离和方位，
+                                适合园区、楼宇等场景的安防布防规划。
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 40px;">扩展性规划</h3>
+                    <p>该模块可进一步集成以下高级功能：</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px;">
+                        <span class="tag">GIS 地理信息系统</span>
+                        <span class="tag">实时轨迹追踪</span>
+                        <span class="tag">电子围栏告警</span>
+                        <span class="tag">热力图分析</span>
+                        <span class="tag">路径规划</span>
+                        <span class="tag">区域统计</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== UI 设计规范 ==================== -->
+    <section id="ui-design">
+        <div class="container-wide">
+            <div class="section-header">
+                <h2 class="section-title">专业 UI 设计</h2>
+                <p class="section-subtitle">
+                    企业级用户体验，深色主题减少视觉疲劳
+                </p>
+            </div>
+
+            <div class="image-showcase" style="max-width: 1100px; margin: 0 auto 50px;">
+                <img src="/api/placeholder/1100/180" alt="顶部导航栏">
+                <div class="image-caption">顶部导航栏 · 品牌标识 · 多标签切换</div>
+            </div>
+
+            <div class="content-block">
+                <div class="content-text">
+                    <h3>深色主题配色方案</h3>
+                    <p>
+                        采用专业的深色配色体系，减少长时间观看的视觉疲劳，同时突出视频内容的色彩表现。
+                    </p>
+
+                    <table class="specs-table" style="margin-top: 30px;">
+                        <thead>
+                            <tr>
+                                <th>元素类型</th>
+                                <th>色值</th>
+                                <th>用途说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>主背景</strong></td>
+                                <td><code style="color: var(--primary-color);">#0f1215</code></td>
+                                <td>页面主体背景色</td>
+                            </tr>
+                            <tr>
+                                <td><strong>面板背景</strong></td>
+                                <td><code style="color: var(--primary-color);">#1b2028</code></td>
+                                <td>卡片、侧边栏背景</td>
+                            </tr>
+                            <tr>
+                                <td><strong>主色调</strong></td>
+                                <td><code style="color: var(--primary-color);">#3d8bfd</code></td>
+                                <td>强调、交互元素</td>
+                            </tr>
+                            <tr>
+                                <td><strong>主文字</strong></td>
+                                <td><code style="color: var(--primary-color);">#e0e0e0</code></td>
+                                <td>标题、正文</td>
+                            </tr>
+                            <tr>
+                                <td><strong>辅助文字</strong></td>
+                                <td><code style="color: var(--primary-color);">#8b9bb4</code></td>
+                                <td>描述、次要信息</td>
+                            </tr>
+                            <tr>
+                                <td><strong>边框</strong></td>
+                                <td><code style="color: var(--primary-color);">#2f3846</code></td>
+                                <td>分隔线、轮廓</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 45px;">组件一致性规范</h3>
+                    <p>所有交互元素遵循统一的设计语言：</p>
+                    <ul>
+                        <li><strong>按钮 Hover 状态</strong>：平滑过渡动画，背景亮度提升</li>
+                        <li><strong>表单控件</strong>：聚焦时蓝色边框提示，清晰的视觉反馈</li>
+                        <li><strong>导航标签</strong>：激活态带下划线和半透明背景色</li>
+                        <li><strong>状态指示</strong>：录像状态红色闪烁圆点动画（1s 周期）</li>
+                    </ul>
+
+                    <h3 style="margin-top: 40px;">响应式布局参数</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 25px;">
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">60px</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">顶部导航栏高度</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">260px / 0px</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">侧边栏宽度</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">Flex</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">主内容区域</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">50px</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">工具栏固定高度</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 技术规格 ==================== -->
+    <section id="technical-specs">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">技术规格</h2>
+                <p class="section-subtitle">
+                    先进的技术栈，卓越的性能表现
+                </p>
+            </div>
+
+            <div class="content-block">
+                <div class="content-text">
+                    <h3>前端技术栈</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 25px 0;">
+                        <span class="tag">HTML5 + CSS3</span>
+                        <span class="tag">原生 JavaScript</span>
+                        <span class="tag">CSS Grid</span>
+                        <span class="tag">Flexbox</span>
+                        <span class="tag">CSS Variables</span>
+                        <span class="tag">CSS Transitions</span>
+                    </div>
+
+                    <h3>性能指标</h3>
+                    <table class="specs-table">
+                        <thead>
+                            <tr>
+                                <th>指标项</th>
+                                <th>数值</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>初始加载时间</td>
+                                <td><strong>&lt; 50ms</strong></td>
+                                <td>无外部依赖，极轻量</td>
+                            </tr>
+                            <tr>
+                                <td>内存占用</td>
+                                <td><strong>优化缓存</strong></td>
+                                <td>智能视频缓存机制</td>
+                            </tr>
+                            <tr>
+                                <td>帧率支持</td>
+                                <td><strong>最高 60fps</strong></td>
+                                <td>跟随源视频帧率</td>
+                            </tr>
+                            <tr>
+                                <td>网络延迟</td>
+                                <td><strong>&lt; 200ms</strong></td>
+                                <td>局域网环境测试</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 45px;">浏览器兼容性</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 25px;">
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="font-size: 1.8rem; margin-bottom: 8px;">🌐</div>
+                            <div style="font-weight: 600; color: #fff;">Chrome</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">80+</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="font-size: 1.8rem; margin-bottom: 8px;">🦊</div>
+                            <div style="font-weight: 600; color: #fff;">Firefox</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">75+</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="font-size: 1.8rem; margin-bottom: 8px;">🧭</div>
+                            <div style="font-weight: 600; color: #fff;">Safari</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">13+</div>
+                        </div>
+                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                            <div style="font-size: 1.8rem; margin-bottom: 8px;">📦</div>
+                            <div style="font-weight: 600; color: #fff;">Edge</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">80+</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 45px;">视频处理能力</h3>
+                    <ul>
+                        <li>HTML5 `<code style="color: var(--primary-color);">&lt;video&gt;</code>` 元素原生支持</li>
+                        <li>HLS / DASH 流媒体协议兼容</li>
+                        <li>自动循环播放 + 静音策略（符合浏览器政策）</li>
+                        <li>Fullscreen API 集成，支持全屏监控</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">🎥 智能视频监控系统 Pro</div>
+                
+                <div class="footer-info">
+                    <p><strong>版本：</strong>v2.0 Professional Edition</p>
+                    <p><strong>适用场景：</strong>智慧园区 · 楼宇安防 · 工厂监控 · 零售连锁</p>
+                    <p><strong>部署方式：</strong>本地化部署 / 云端 SaaS 服务</p>
+                </div>
+
+                <div class="footer-contact">
+                    <p>📧 Email: support@videosys.pro</p>
+                    <p>🌐 Website: www.videosys.pro</p>
+                    <p>📱 技术支持: 400-XXX-XXXX</p>
+                </div>
+
+                <div class="copyright">
+                    © 2023 Video Surveillance Team. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
