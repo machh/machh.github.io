@@ -1,963 +1,1704 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" id="top">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>智能视频监控系统 Pro</title>
-    
-    <!-- MathJax -->
-    <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)'], ['$$', '$$'], ['\\[', '\\]']], 
-                displayMath: []
-            },
-            svg: { fontCache: 'global' }
-        };
-    </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    
-    <style>
-        /* --- CSS 变量系统 --- */
-        :root {
-            --bg-dark: #0f1215;
-            --bg-panel: #1b2028;
-            --bg-header: #262c36;
-            --bg-hover: #2c3440;
-            --primary-color: #3d8bfd;
-            --primary-glow: rgba(61, 139, 253, 0.3);
-            --text-main: #e0e0e0;
-            --text-muted: #8b9bb4;
-            --border-color: #2f3846;
-            --danger-color: #ff4d4f;
-            --success-color: #28a745;
-            --max-width: 1200px;
-            --section-spacing: 80px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamLink 流链科技 · 音视频全链路产品平台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%230A0E13'/%3E%3Cpath d='M4 4h7M4 4v7M24 4h-7M24 4v7M4 24h7M4 24v-7M24 24h-7M24 24v-7' stroke='%2336E2A0' stroke-width='2'/%3E%3Cpath d='M11 9v10l8-5z' fill='%2336E2A0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============ 设计变量 ============ */
+:root{
+  --bg:#0A0E13; --bg2:#0D1218; --panel:#10161D; --card:#111823;
+  --border:#1D2733; --border-hi:#2C3E50;
+  --text:#E8EEF4; --dim:#94A3B2; --faint:#5E6D7C;
+  --accent:#36E2A0; --accent-soft:rgba(54,226,160,.12); --rec:#FF5A5A;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --sans:'Noto Sans SC',sans-serif;
+  --disp:'Space Grotesk','Noto Sans SC',sans-serif;
+  --wrap:1240px; --nav-h:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+/* 全局细噪点，提升质感 */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:2000;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--accent);color:#06231A}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#22303D;border-radius:5px;border:2px solid var(--bg)}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
+section{scroll-margin-top:calc(var(--nav-h) + 12px)}
+.mono{font-family:var(--mono)}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+/* ============ 工具类 ============ */
+.mono-tag{
+  display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);
+  font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;
+}
+.mono-tag::before{content:'';width:7px;height:7px;background:var(--accent);
+  clip-path:polygon(0 0,100% 0,100% 100%)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--dim);
+  border:1px solid var(--border);padding:4px 11px;border-radius:3px;background:rgba(255,255,255,.015);
+}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;
+  padding:14px 26px;border-radius:5px;transition:.25s;letter-spacing:.02em;
+}
+.btn-solid{background:var(--accent);color:#06231A}
+.btn-solid:hover{background:#4BEFB4;transform:translateY(-2px);box-shadow:0 12px 30px -12px rgba(54,226,160,.45)}
+.btn-ghost{border:1px solid var(--border-hi);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.btn-sm{padding:9px 18px;font-size:13.5px}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:.25s}
+.btn:hover svg{transform:translate(2px,-2px)}
+.link-btn{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;
+  letter-spacing:.06em;color:var(--accent);padding:4px 0;border-bottom:1px solid transparent;transition:.25s;
+}
+.link-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:.25s}
+.link-btn:hover{border-color:var(--accent)}
+.link-btn:hover svg{transform:translateX(4px)}
+/* 角标记（JS 自动注入四个角） */
+.corners{position:relative}
+.corners>i{position:absolute;width:13px;height:13px;border:1px solid var(--accent);opacity:0;transition:.35s;pointer-events:none}
+.corners>i:nth-of-type(1){top:7px;left:7px;border-right:0;border-bottom:0}
+.corners>i:nth-of-type(2){top:7px;right:7px;border-left:0;border-bottom:0}
+.corners>i:nth-of-type(3){bottom:7px;left:7px;border-right:0;border-top:0}
+.corners>i:nth-of-type(4){bottom:7px;right:7px;border-left:0;border-top:0}
+.corners:hover>i{opacity:.85}
+/* 滚动显现 */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.3,1),transform .8s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
 
-        body {
-            font-family: "Segoe UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.7;
-            overflow-x: hidden;
-        }
+/* ============ 导航 ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:900;height:var(--nav-h);transition:.35s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(10,14,19,.82);backdrop-filter:blur(14px);border-color:var(--border)}
+.nav-in{max-width:var(--wrap);margin:0 auto;padding:0 32px;height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:30px;height:30px}
+.brand-t{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.08em;line-height:1.1}
+.brand-t small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.34em;color:var(--faint)}
+.nav-links{display:flex;gap:34px}
+.nav-links a{font-size:14.5px;color:var(--dim);position:relative;padding:6px 0;transition:.25s;letter-spacing:.03em}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1.5px;background:var(--accent);transition:.3s}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{display:flex;align-items:center;gap:14px}
+.burger{display:none;flex-direction:column;gap:5px;padding:8px}
+.burger i{width:22px;height:2px;background:var(--text);transition:.3s;display:block}
+.burger.open i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open i:nth-child(2){opacity:0}
+.burger.open i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.m-menu{display:none}
 
-        /* --- 容器系统 --- */
-        .container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 0 40px;
-        }
+/* ============ Hero ============ */
+.hero{position:relative;padding:calc(var(--nav-h) + 76px) 0 96px;overflow:hidden}
+.hero::before{ /* 细网格背景，径向淡出 */
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(150,175,200,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(150,175,200,.05) 1px,transparent 1px);
+  background-size:54px 54px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 0%,#000 25%,transparent 78%);
+  mask-image:radial-gradient(ellipse 85% 75% at 50% 0%,#000 25%,transparent 78%);
+}
+.hero-ghost{ /* 巨型描边背景字 */
+  position:absolute;top:calc(var(--nav-h) + 8px);right:-2%;z-index:0;
+  font-family:var(--disp);font-weight:700;font-size:clamp(90px,15vw,200px);line-height:1;
+  color:transparent;-webkit-text-stroke:1px rgba(150,180,205,.07);letter-spacing:.02em;
+  pointer-events:none;user-select:none;
+}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:64px;align-items:center}
+.hero h1{
+  font-family:var(--disp);font-weight:900;font-size:clamp(2.5rem,5.4vw,4.3rem);
+  line-height:1.12;letter-spacing:.01em;margin:26px 0 24px;
+}
+.hero h1 .hl{color:var(--accent)}
+.cursor{display:inline-block;width:.55em;height:.9em;background:var(--accent);vertical-align:-.08em;margin-left:.12em;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-sub{color:var(--dim);font-size:17px;max-width:520px;margin-bottom:34px}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:38px}
+.hero-protos{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.08em}
+.hero-protos b{color:var(--dim);font-weight:500}
 
-        .container-wide {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 40px;
-        }
+/* 监控墙面板 */
+.wall-panel{
+  border:1px solid var(--border);background:var(--panel);
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.85);transform:translateY(14px);
+}
+.wall-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 16px;border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);
+}
+.wall-bar .l{display:flex;align-items:center;gap:9px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(54,226,160,.9);animation:softpulse 2s infinite}
+@keyframes softpulse{50%{opacity:.35}}
+#wallWrap{position:relative;aspect-ratio:16/10.2;background:#06090C}
+#wall{position:absolute;inset:0;width:100%;height:100%}
 
-        /* --- Hero Section --- */
-        .hero-section {
-            min-height: 85vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 100px 20px;
-            background: linear-gradient(135deg, rgba(61, 139, 253, 0.08) 0%, transparent 50%),
-                        radial-gradient(circle at 20% 50%, rgba(61, 139, 253, 0.05) 0%, transparent 50%);
-            position: relative;
-            overflow: hidden;
-        }
+/* ============ 统计条 ============ */
+.stats{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2)}
+.stats-in{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:40px 20px;text-align:center;border-left:1px solid var(--border)}
+.stat:first-child{border-left:0}
+.stat .n{font-family:var(--mono);font-weight:600;font-size:clamp(30px,3.4vw,42px);color:var(--text);line-height:1.1}
+.stat .n em{font-style:normal;color:var(--accent);font-size:.55em;margin-left:2px}
+.stat .t{margin-top:8px;font-size:13.5px;color:var(--dim)}
+.stat .t small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--faint);margin-top:3px}
 
-        .hero-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image: 
-                linear-gradient(rgba(47, 56, 70, 0.3) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(47, 56, 70, 0.3) 1px, transparent 1px);
-            background-size: 60px 60px;
-            opacity: 0.3;
-        }
+/* ============ 协议跑马灯 ============ */
+.ticker{overflow:hidden;border-bottom:1px solid var(--border);padding:17px 0;background:var(--bg)}
+.ticker-track{display:flex;width:max-content;animation:marq 42s linear infinite;gap:0}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-track span{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;color:var(--faint);
+  padding:0 26px;position:relative;white-space:nowrap;
+}
+.ticker-track span::after{content:'//';position:absolute;right:-9px;color:#243241}
+@keyframes marq{to{transform:translateX(-50%)}}
 
-        .hero-logo {
-            width: 90px;
-            height: 90px;
-            background: linear-gradient(135deg, var(--primary-color), #2563eb);
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 45px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 40px var(--primary-glow);
-            position: relative;
-            z-index: 1;
-        }
+/* ============ 区块标题 ============ */
+.sec{padding:112px 0}
+.sec-head{margin-bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
+.sec-head h2{font-family:var(--disp);font-weight:900;font-size:clamp(1.9rem,3.6vw,2.7rem);margin:16px 0 14px;letter-spacing:.01em}
+.sec-head h2 .dot{color:var(--accent)}
+.sec-head p{color:var(--dim);max-width:560px;font-size:15.5px}
 
-        .hero-title {
-            font-size: 4rem;
-            font-weight: 800;
-            color: #fff;
-            margin-bottom: 20px;
-            letter-spacing: -1px;
-            position: relative;
-            z-index: 1;
-        }
+/* ============ 产品轮播 ============ */
+.car-nav{display:flex;gap:12px}
+.car-btn{
+  width:46px;height:46px;border:1px solid var(--border-hi);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;color:var(--dim);transition:.25s;
+}
+.car-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.car-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.carousel{position:relative;border:1px solid var(--border);background:var(--panel);overflow:hidden;user-select:none;touch-action:pan-y}
+.car-viewport{overflow:hidden}
+.car-track{display:flex;transition:transform .68s cubic-bezier(.3,.75,.25,1);will-change:transform}
+.slide{flex:0 0 100%;display:grid;grid-template-columns:1.05fr 1fr;min-height:460px}
+.slide-visual{
+  position:relative;display:flex;flex-direction:column;border-right:1px solid var(--border);
+  background:
+    linear-gradient(rgba(140,170,200,.035) 1px,transparent 1px) 0 0/26px 26px,
+    linear-gradient(90deg,rgba(140,170,200,.035) 1px,transparent 1px) 0 0/26px 26px,
+    linear-gradient(180deg,#0D141B,#0A0F15);
+  padding:18px;min-height:300px;
+}
+.viz-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim);
+  padding-bottom:14px;
+}
+.viz-bar .l{display:flex;align-items:center;gap:8px}
+.viz-dot{width:7px;height:7px;border-radius:50%;background:var(--rec);animation:softpulse 1.4s infinite}
+.viz-body{flex:1;min-height:0}
+.viz-body svg{width:100%;height:100%}
+svg text{font-family:var(--mono)}
+.slide-info{padding:44px 46px;display:flex;flex-direction:column;justify-content:center}
+.slide-no{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--accent);margin-bottom:14px}
+.slide-info h3{font-family:var(--disp);font-weight:900;font-size:clamp(1.5rem,2.4vw,2rem);margin-bottom:14px}
+.slide-info>p{color:var(--dim);font-size:15px;margin-bottom:22px}
+.feat{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:11px 18px;margin-bottom:28px}
+.feat li{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--dim)}
+.feat svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.car-foot{
+  display:flex;align-items:center;gap:20px;padding:16px 24px;border-top:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.1em;
+}
+.car-count{color:var(--dim);min-width:64px}
+.car-count b{color:var(--accent);font-weight:600}
+.car-progress{flex:1;height:2px;background:var(--border);overflow:hidden}
+.car-progress i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.car-dots{display:flex;gap:8px}
+.car-dot{width:22px;height:3px;background:var(--border-hi);transition:.35s;padding:0}
+.car-dot.on{width:42px;background:var(--accent)}
 
-        .hero-subtitle {
-            font-size: 1.35rem;
-            color: var(--text-muted);
-            margin-bottom: 45px;
-            max-width: 700px;
-            position: relative;
-            z-index: 1;
-        }
+/* 轮播 SVG 内动画 */
+.sv-blink{animation:blink 1s steps(2) infinite}
+.sv-drift{animation:svdrift 9s ease-in-out infinite alternate}
+@keyframes svdrift{to{transform:translateX(30px)}}
+.sv-vbar{transform-box:fill-box;transform-origin:bottom;animation:svvbar .8s ease-in-out infinite alternate}
+.sv-vbar:nth-child(2){animation-delay:.14s}.sv-vbar:nth-child(3){animation-delay:.28s}.sv-vbar:nth-child(4){animation-delay:.42s}
+@keyframes svvbar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.sv-flow{stroke-dasharray:6 5;animation:svdash 1.1s linear infinite}
+@keyframes svdash{to{stroke-dashoffset:-22}}
+.sv-pulse{animation:softpulse 2.2s infinite}
+.sv-pulse2{animation:softpulse 2.2s 1.1s infinite}
 
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 25px;
-            max-width: 1100px;
-            width: 100%;
-            margin-top: 20px;
-            position: relative;
-            z-index: 1;
-        }
+/* ============ 产品矩阵卡片 ============ */
+.pgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:22px}
+.pcard{
+  grid-column:span var(--span,6);border:1px solid var(--border);background:var(--card);
+  padding:30px 32px;display:flex;flex-direction:column;cursor:pointer;
+  transition:border-color .3s,transform .3s,background .3s;position:relative;
+}
+.pcard::before{ /* 顶部信号线 */
+  content:'';position:absolute;top:0;left:0;height:2px;width:0;background:var(--accent);transition:width .45s cubic-bezier(.2,.7,.3,1);
+}
+.pcard:hover{border-color:rgba(54,226,160,.45);transform:translateY(-4px);background:#121B27}
+.pcard:hover::before{width:100%}
+.pcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.pcard-icon{
+  width:52px;height:52px;border:1px solid var(--border-hi);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;color:var(--dim);transition:.3s;
+}
+.pcard-icon svg{width:26px;height:26px}
+.pcard:hover .pcard-icon{color:var(--accent);border-color:rgba(54,226,160,.5);background:var(--accent-soft)}
+.pcard-no{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--faint)}
+.pcard h3{font-family:var(--disp);font-weight:900;font-size:20px;margin-bottom:12px}
+.pcard h3 em{font-style:normal;font-family:var(--mono);font-weight:500;font-size:12px;color:var(--accent);letter-spacing:.14em;margin-left:10px;vertical-align:2px}
+.pcard p{color:var(--dim);font-size:14.5px;margin-bottom:20px;flex:1}
+.pcard .chips{margin-bottom:22px}
+.pcard-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:18px}
+.mono-live{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim);display:flex;align-items:center;gap:9px}
+.mono-live b{color:var(--accent);font-weight:600}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:softpulse 1.6s infinite}
+.pcard-arrow{color:var(--faint);transition:.3s}
+.pcard-arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pcard:hover .pcard-arrow{color:var(--accent);transform:translateX(5px)}
 
-        .feature-card {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 28px 24px;
-            text-align: left;
-            transition: all 0.3s ease;
-        }
+/* ============ 核心技术手风琴 ============ */
+.tech-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:70px;align-items:start}
+.tech-intro{position:sticky;top:120px}
+.tech-intro h2{font-family:var(--disp);font-weight:900;font-size:clamp(1.9rem,3.4vw,2.6rem);margin:16px 0 18px}
+.tech-intro p{color:var(--dim);margin-bottom:26px;font-size:15.5px}
+.acc{border:1px solid var(--border);border-bottom:0;background:var(--card)}
+.acc:last-child{border-bottom:1px solid var(--border)}
+.acc-head{
+  width:100%;display:flex;align-items:center;gap:20px;padding:24px 26px;text-align:left;transition:.25s;
+}
+.acc-head:hover{background:rgba(255,255,255,.02)}
+.acc-no{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.15em;transition:.3s}
+.acc-title{flex:1;font-size:17px;font-weight:700;font-family:var(--disp);letter-spacing:.02em}
+.acc-x{position:relative;width:16px;height:16px;flex:none}
+.acc-x::before,.acc-x::after{content:'';position:absolute;background:var(--dim);transition:.35s;left:50%;top:50%}
+.acc-x::before{width:16px;height:1.5px;transform:translate(-50%,-50%)}
+.acc-x::after{width:1.5px;height:16px;transform:translate(-50%,-50%)}
+.acc.open .acc-no{color:var(--accent)}
+.acc.open .acc-x::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}
+.acc.open .acc-x::before{background:var(--accent)}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.25,.8,.3,1)}
+.acc.open .acc-body{grid-template-rows:1fr}
+.acc-inner{overflow:hidden}
+.acc-inner-pad{padding:0 26px 26px 62px}
+.acc-inner p{color:var(--dim);font-size:14.5px;margin-bottom:16px}
+.acc-inner .chips span{color:var(--accent);border-color:rgba(54,226,160,.3);background:rgba(54,226,160,.05)}
 
-        .feature-card:hover {
-            transform: translateY(-6px);
-            border-color: var(--primary-color);
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4), 0 0 20px var(--primary-glow);
-        }
+/* ============ 信号链路 ============ */
+.pipe-wrap{border:1px solid var(--border);background:var(--panel);padding:44px 38px 38px}
+.pipe-line{display:flex;align-items:center;gap:14px}
+.pnode{
+  flex:none;width:172px;border:1px solid var(--border);background:var(--card);
+  padding:20px 18px;text-align:center;transition:.3s;position:relative;
+}
+.pnode:hover{border-color:rgba(54,226,160,.45);transform:translateY(-3px)}
+.pnode svg.ic{margin:0 auto 12px;color:var(--accent);width:26px;height:26px}
+.pnode .nm{font-weight:700;font-size:14.5px}
+.pnode .ds{font-size:11.5px;color:var(--faint);margin-top:3px}
+.pnode .lat{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em;margin-top:10px;display:block}
+.pipe{flex:1;height:1px;min-width:24px;position:relative;
+  background:repeating-linear-gradient(90deg,var(--border-hi) 0 6px,transparent 6px 12px)}
+.pipe i{
+  position:absolute;top:50%;left:0;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 10px rgba(54,226,160,.8);
+  animation:pipeflow 2.4s linear infinite;
+}
+@keyframes pipeflow{0%{left:-4px;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 3px);opacity:0}}
+.pipe-note{
+  margin-top:34px;padding-top:22px;border-top:1px dashed var(--border);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--faint);
+}
+.pipe-note b{color:var(--accent);font-weight:600}
 
-        .feature-icon {
-            font-size: 2rem;
-            margin-bottom: 14px;
-            display: block;
-        }
+/* ============ 行业场景 ============ */
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.scard{border:1px solid var(--border);background:var(--card);padding:28px 26px;transition:.3s;position:relative;overflow:hidden}
+.scard::after{content:attr(data-no);position:absolute;right:14px;bottom:2px;font-family:var(--disp);font-weight:700;font-size:58px;color:rgba(140,170,200,.06);transition:.3s}
+.scard:hover{border-color:rgba(54,226,160,.4);transform:translateY(-4px)}
+.scard:hover::after{color:rgba(54,226,160,.1)}
+.scard svg.ic{color:var(--accent);width:26px;height:26px;margin-bottom:16px}
+.scard h4{font-family:var(--disp);font-size:16.5px;font-weight:700;margin-bottom:8px}
+.scard p{font-size:13px;color:var(--dim);line-height:1.65}
 
-        .feature-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #fff;
-            margin-bottom: 8px;
-        }
+/* ============ CTA ============ */
+.cta-sec{padding:112px 0 120px}
+.cta-panel{
+  border:1px solid var(--border);background:
+    linear-gradient(rgba(140,170,200,.03) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(140,170,200,.03) 1px,transparent 1px) 0 0/40px 40px,
+    var(--panel);
+  padding:84px 40px;text-align:center;
+}
+.cta-panel h2{font-family:var(--disp);font-weight:900;font-size:clamp(1.9rem,4vw,3rem);margin:20px 0 16px}
+.cta-panel h2 .hl{color:var(--accent)}
+.cta-panel>p{color:var(--dim);max-width:560px;margin:0 auto 36px}
+.cta-btns{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.cta-meta{
+  margin-top:36px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--faint);
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+}
+.cta-meta span+span::before{content:'/';margin-right:10px;color:#243241}
 
-        .feature-desc {
-            font-size: 0.92rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
+/* ============ 页脚 ============ */
+footer{border-top:1px solid var(--border);background:var(--bg2)}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:44px;padding:64px 0 52px}
+.foot-brand p{color:var(--dim);font-size:14px;margin-top:16px;max-width:300px}
+.foot-col h5{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:var(--faint);margin-bottom:20px;font-weight:500}
+.foot-col a,.foot-col li{display:block;color:var(--dim);font-size:14px;padding:5px 0;transition:.25s;list-style:none}
+.foot-col a:hover{color:var(--accent);transform:translateX(3px)}
+.foot-bottom{border-top:1px solid var(--border);padding:22px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--faint)}
 
-        /* --- Section 通用样式 --- */
-        section {
-            padding: var(--section-spacing) 0;
-            position: relative;
-        }
+/* ============ 模态框 & Toast ============ */
+.modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px;visibility:hidden;opacity:0;transition:.35s}
+.modal.show{visibility:visible;opacity:1}
+.modal-mask{position:absolute;inset:0;background:rgba(4,7,10,.78);backdrop-filter:blur(6px)}
+.modal-panel{
+  position:relative;width:100%;max-width:460px;background:var(--panel);border:1px solid var(--border-hi);
+  padding:40px 38px;transform:translateY(22px) scale(.97);transition:.4s cubic-bezier(.2,.8,.3,1);
+  max-height:90vh;overflow-y:auto;box-shadow:0 50px 120px -30px rgba(0,0,0,.9);
+}
+.modal.show .modal-panel{transform:none}
+.modal-x{position:absolute;top:16px;right:16px;color:var(--faint);padding:8px;transition:.25s}
+.modal-x:hover{color:var(--rec);transform:rotate(90deg)}
+.modal-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.modal-panel h3{font-family:var(--disp);font-weight:900;font-size:22px;margin:14px 0 8px}
+.modal-panel>p{color:var(--dim);font-size:14px;margin-bottom:26px}
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--dim);margin-bottom:7px}
+.field input,.field select{
+  width:100%;background:var(--bg);border:1px solid var(--border-hi);color:var(--text);
+  padding:12px 14px;font-family:var(--sans);font-size:14.5px;border-radius:4px;transition:.25s;outline:none;
+}
+.field select{
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394A3B2' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(54,226,160,.12)}
+.field.err input{border-color:var(--rec)}
+.modal-panel .btn{width:100%;justify-content:center;margin-top:8px}
+.toast{
+  position:fixed;right:26px;bottom:26px;z-index:1500;display:flex;align-items:center;gap:12px;
+  background:var(--panel);border:1px solid var(--border-hi);border-left:3px solid var(--accent);
+  padding:15px 22px 15px 18px;font-size:14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);
+  transform:translateY(20px);opacity:0;visibility:hidden;transition:.4s cubic-bezier(.2,.8,.3,1);max-width:min(360px,calc(100vw - 52px));
+}
+.toast.show{transform:none;opacity:1;visibility:visible}
+.toast svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.toast.err{border-left-color:var(--rec)}
+.toast.err svg{stroke:var(--rec)}
 
-        .section-header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .section-title {
-            font-size: 2.8rem;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 18px;
-            position: relative;
-            display: inline-block;
-        }
-
-        .section-title::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 70px;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary-color), #2563eb);
-            border-radius: 2px;
-        }
-
-        .section-subtitle {
-            font-size: 1.15rem;
-            color: var(--text-muted);
-            max-width: 750px;
-            margin: 0 auto;
-            line-height: 1.7;
-        }
-
-        /* --- 内容区块 --- */
-        .content-block {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 50px;
-            margin-bottom: 40px;
-        }
-
-        .content-text h2 {
-            font-size: 2rem;
-            color: #fff;
-            margin-bottom: 22px;
-            font-weight: 700;
-        }
-
-        .content-text h3 {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-            margin-top: 32px;
-            margin-bottom: 16px;
-            font-weight: 600;
-        }
-
-        .content-text p {
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            margin-bottom: 18px;
-            line-height: 1.8;
-        }
-
-        .content-text ul {
-            list-style: none;
-            padding-left: 0;
-            margin-bottom: 20px;
-        }
-
-        .content-text ul li {
-            font-size: 1.02rem;
-            color: var(--text-muted);
-            padding: 10px 0 10px 28px;
-            position: relative;
-            line-height: 1.6;
-        }
-
-        .content-text ul li::before {
-            content: '▸';
-            position: absolute;
-            left: 0;
-            color: var(--primary-color);
-            font-weight: bold;
-        }
-
-        .content-text strong {
-            color: #fff;
-            font-weight: 600;
-        }
-
-        /* --- 图片展示 --- */
-        .image-showcase {
-            margin: 50px 0;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            background: #000;
-        }
-
-        .image-showcase img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .image-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-            gap: 30px;
-            margin: 50px 0;
-        }
-
-        .image-item {
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            background: #000;
-        }
-
-        .image-item img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .image-caption {
-            padding: 16px 20px;
-            background: var(--bg-panel);
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            text-align: center;
-            border-top: 1px solid var(--border-color);
-        }
-
-        /* --- 双栏布局 --- */
-        .two-column-layout {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 50px;
-            align-items: start;
-            margin: 40px 0;
-        }
-
-        @media (max-width: 900px) {
-            .two-column-layout {
-                grid-template-columns: 1fr;
-                gap: 35px;
-            }
-        }
-
-        /* --- 技术规格表格 --- */
-        .specs-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 30px 0;
-            background: var(--bg-panel);
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-
-        .specs-table th,
-        .specs-table td {
-            padding: 18px 24px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .specs-table th {
-            background: var(--bg-header);
-            color: var(--primary-color);
-            font-weight: 600;
-            font-size: 0.95rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .specs-table td {
-            color: var(--text-muted);
-            font-size: 1rem;
-        }
-
-        .specs-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .specs-table tr:hover td {
-            background: var(--bg-hover);
-        }
-
-        /* --- 标签/徽章 --- */
-        .tag {
-            display: inline-block;
-            padding: 5px 12px;
-            background: rgba(61, 139, 253, 0.15);
-            color: var(--primary-color);
-            border-radius: 6px;
-            font-size: 0.88rem;
-            font-weight: 500;
-            margin-right: 8px;
-            margin-bottom: 8px;
-        }
-
-        /* --- Footer --- */
-        footer {
-            background: var(--bg-panel);
-            border-top: 1px solid var(--border-color);
-            padding: 60px 0 40px;
-            margin-top: 60px;
-        }
-
-        .footer-content {
-            text-align: center;
-        }
-
-        .footer-logo {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 20px;
-        }
-
-        .footer-info {
-            color: var(--text-muted);
-            font-size: 1rem;
-            margin-bottom: 15px;
-            line-height: 1.8;
-        }
-
-        .footer-contact {
-            margin-top: 30px;
-            padding-top: 30px;
-            border-top: 1px solid var(--border-color);
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .footer-contact p {
-            margin: 8px 0;
-        }
-
-        .copyright {
-            margin-top: 30px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            opacity: 0.7;
-        }
-
-        /* --- 响应式设计 --- */
-        @media (max-width: 768px) {
-            .container, .container-wide {
-                padding: 0 20px;
-            }
-
-            .hero-title {
-                font-size: 2.5rem;
-            }
-
-            .hero-subtitle {
-                font-size: 1.1rem;
-            }
-
-            .section-title {
-                font-size: 2rem;
-            }
-
-            .content-block {
-                padding: 30px 24px;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .image-grid {
-                grid-template-columns: 1fr;
-            }
-
-            section {
-                padding: 50px 0;
-            }
-        }
-
-        /* --- 滚动动画 --- */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .animate-in {
-            animation: fadeInUp 0.6s ease-out forwards;
-        }
-
-        /* --- 高亮文本 --- */
-        .highlight {
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
-        /* --- 分隔线 --- */
-        .divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
-            margin: 60px 0;
-        }
-    </style>
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .hero-ghost{display:none}
+  .tech-grid{grid-template-columns:1fr;gap:44px}
+  .tech-intro{position:static}
+  .slide{grid-template-columns:1fr;min-height:0}
+  .slide-visual{border-right:0;border-bottom:1px solid var(--border);min-height:340px}
+  .slide-info{padding:32px 30px}
+  .scenes{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:36px}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .burger{display:flex}
+  .m-menu{
+    display:block;position:fixed;top:var(--nav-h);left:0;right:0;z-index:890;
+    background:rgba(10,14,19,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);
+    padding:10px 32px 26px;transform:translateY(-12px);opacity:0;visibility:hidden;transition:.35s;
+  }
+  .m-menu.open{transform:none;opacity:1;visibility:visible}
+  .m-menu a{display:block;padding:13px 0;font-size:16px;color:var(--dim);border-bottom:1px solid var(--border)}
+  .m-menu a:hover{color:var(--accent)}
+  .pcard{grid-column:span 12 !important}
+  .pipe-line{flex-direction:column;gap:0}
+  .pnode{width:100%}
+  .pipe{width:1px;height:34px;min-width:0;min-height:24px;
+    background:repeating-linear-gradient(180deg,var(--border-hi) 0 6px,transparent 6px 12px)}
+  .pipe i{animation:pipeflowV 2s linear infinite;left:50%;margin-left:-3.5px;margin-top:0}
+  @keyframes pipeflowV{0%{top:-4px;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:calc(100% - 3px);opacity:0}}
+  .stats-in{grid-template-columns:1fr 1fr}
+  .stat{border-top:1px solid var(--border)}
+  .stat:nth-child(-n+2){border-top:0}
+  .stat:nth-child(odd){border-left:0}
+  .feat{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .nav-in{padding:0 20px}
+  .sec{padding:80px 0}
+  #wallWrap{aspect-ratio:5/6}
+  .slide-visual{min-height:300px}
+  .slide-info{padding:26px 22px}
+  .car-foot{flex-wrap:wrap;gap:14px}
+  .scenes{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .stats-in{grid-template-columns:1fr}
+  .stat{border-left:0;border-top:1px solid var(--border)}
+  .stat:first-child{border-top:0}
+  .cta-panel{padding:60px 24px}
+}
+</style>
 </head>
 <body>
 
-    <!-- ==================== HERO SECTION ==================== -->
-    <section class="hero-section">
-        <div class="hero-logo">🎥</div>
-        <h1 class="hero-title">智能视频监控系统 Pro</h1>
-        <p class="hero-subtitle">
-            一款企业级智能视频监控解决方案，集成实时监控、历史回放、电子地图三大核心功能模块
-        </p>
+<!-- ===== SVG 图标库 ===== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="8" rx="2"/><path d="M15.5 9h3a2 2 0 0 1 0 4h-3"/><path d="M8.5 14.5V17m-3 2.5h6"/><circle cx="12.8" cy="10.5" r="1.6"/></symbol>
+  <symbol id="i-meet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6M12 17v4"/><circle cx="9" cy="9.5" r="1.8"/><path d="M5.8 14.2c.5-1.7 1.7-2.5 3.2-2.5s2.7.8 3.2 2.5"/><circle cx="15.8" cy="10" r="1.5"/><path d="M13.4 14.2c.4-1.3 1.3-2 2.4-2s2 .7 2.4 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/><circle cx="12" cy="13" r="2.6"/><circle cx="12" cy="18" r="1"/><path d="M16.2 7.2a5.4 5.4 0 0 1 2.2 2.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 7.9 7.5 10 4.3-2.1 7.5-5.4 7.5-10v-6z"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6" rx="1.5"/><rect x="3.5" y="14" width="17" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6" stroke-linecap="round"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 12h3l2-5.5 3 11 3-13 3 10 1.5-2.5h3.5"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5"/></symbol>
+  <symbol id="i-city" viewBox="0 0 24 24"><path d="M3 21V9l5-3v15M8 21V6l6 3.5V21M14 21h7V11h-7M3 21h18M11 10h1M11 13h1M11 16h1M17 14h1M17 17h1"/></symbol>
+  <symbol id="i-park" viewBox="0 0 24 24"><path d="M4 21V7h9v14M13 11h7v10M4 21h18M7 10h1M7 13h1M7 16h1M16 14h1M16 17h1"/><path d="M6 7V4h3M13 11V8h3"/></symbol>
+  <symbol id="i-med" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5.5-5 12.5 0 18 5-5.5 5-12.5 0-18z"/></symbol>
+</svg>
 
-        <div class="features-grid">
-            <div class="feature-card">
-                <span class="feature-icon">🎥</span>
-                <div class="feature-title">多画面分屏监控</div>
-                <div class="feature-desc">支持 1/4/8/9 分屏灵活布局，满足不同场景的监控需求</div>
+<!-- ===== 导航 ===== -->
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="StreamLink 首页">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3 3h6M3 3v6M25 3h-6M25 3v6M3 25h6M3 25v-6M25 25h-6M25 25v-6" stroke="#36E2A0" stroke-width="2" stroke-linecap="round"/>
+        <path d="M11 9v10l8-5z" fill="#36E2A0"/>
+      </svg>
+      <span class="brand-t">STREAMLINK<small>流链科技</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#products">产品全景</a>
+      <a href="#matrix">产品矩阵</a>
+      <a href="#tech">核心技术</a>
+      <a href="#pipeline">信号链路</a>
+      <a href="#scenes">行业场景</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="btn btn-solid btn-sm" data-demo>预约演示</button>
+      <button class="burger" id="burger" aria-label="菜单"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+<nav class="m-menu" id="mMenu">
+  <a href="#products">产品全景</a>
+  <a href="#matrix">产品矩阵</a>
+  <a href="#tech">核心技术</a>
+  <a href="#pipeline">信号链路</a>
+  <a href="#scenes">行业场景</a>
+</nav>
+
+<main>
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="hero-ghost" aria-hidden="true">AV·SIGNAL</div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="mono-tag">LIVE / 音视频全链路产品平台</span>
+      <h1>让每一帧信号<br><span class="hl">稳定抵达</span><span class="cursor"></span></h1>
+      <p class="hero-sub">从国标 GB28181 接入、超低延时推拉流，到智能会议与城市级视频监控——我们提供从端到云的广播级音视频能力，为关键业务构建可靠的视听基座。</p>
+      <div class="hero-btns">
+        <button class="btn btn-solid" data-demo>预约演示
+          <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </button>
+        <a class="btn btn-ghost" href="#products">查看产品矩阵</a>
+      </div>
+      <div class="hero-protos">
+        <b>GB28181</b><b>RTMP</b><b>WebRTC</b><b>H.265</b><b>SIP</b><b>ONVIF</b>
+      </div>
+    </div>
+    <div class="wall-panel corners">
+      <div class="wall-bar">
+        <span class="l"><span class="live-dot"></span>MONITOR WALL · 6 CH</span>
+        <span>OUTPUT 1920×1080 / 25FPS</span>
+      </div>
+      <div id="wallWrap"><canvas id="wall"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 统计条 ===== -->
+<section class="stats">
+  <div class="wrap stats-in">
+    <div class="stat reveal"><div class="n"><span class="num" data-target="10000">0</span><em>+</em></div><div class="t">路并发接入<small>CHANNELS</small></div></div>
+    <div class="stat reveal"><div class="n"><span class="num" data-target="500">0</span><em>ms</em></div><div class="t">端到端起播<small>STARTUP LATENCY</small></div></div>
+    <div class="stat reveal"><div class="n"><span class="num" data-target="20">0</span><em>+</em></div><div class="t">音视频协议<small>PROTOCOLS</small></div></div>
+    <div class="stat reveal"><div class="n"><span class="num" data-target="99.99" data-decimals="2">0</span><em>%</em></div><div class="t">服务可用性<small>SLA UPTIME</small></div></div>
+  </div>
+</section>
+
+<!-- ===== 协议跑马灯 ===== -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span>GB/T 28181-2016</span><span>RTMP</span><span>RTSP</span><span>WebRTC</span><span>HLS</span><span>HTTP-FLV</span><span>H.265</span><span>AV1</span><span>ONVIF</span><span>SIP</span><span>SM4 国密</span>
+  </div>
+</div>
+
+<!-- ===== 产品轮播 ===== -->
+<section class="sec" id="products">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="mono-tag">01 / PRODUCT LINE</span>
+        <h2>产品全景<span class="dot">。</span></h2>
+        <p>四大产品线覆盖「采集—传输—调度—呈现」完整链路，支持私有化部署与源码级交付。</p>
+      </div>
+      <div class="car-nav">
+        <button class="car-btn" id="carPrev" aria-label="上一个产品"><svg viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+        <button class="car-btn" id="carNext" aria-label="下一个产品"><svg viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+
+    <div class="carousel reveal" id="carousel">
+      <div class="car-viewport">
+        <div class="car-track" id="carTrack">
+
+          <!-- 幻灯 1：视频监控平台 -->
+          <article class="slide">
+            <div class="slide-visual corners">
+              <div class="viz-bar"><span class="l"><i class="viz-dot"></i>VMS · LIVE WALL</span><span>25 FPS · 1080P</span></div>
+              <div class="viz-body">
+                <svg viewBox="0 0 440 320" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <linearGradient id="vg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2833"/><stop offset="1" stop-color="#0C141B"/></linearGradient>
+                    <linearGradient id="vg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152028"/><stop offset="1" stop-color="#0A1117"/></linearGradient>
+                  </defs>
+                  <rect width="440" height="320" fill="#0A0F14"/>
+                  <!-- 大画面 CAM-01 -->
+                  <g>
+                    <rect x="24" y="40" width="250" height="256" rx="4" fill="url(#vg1)" stroke="#223140"/>
+                    <rect x="52" y="168" width="92" height="128" fill="#0A0E12"/>
+                    <rect x="176" y="132" width="48" height="164" fill="#0B0F13"/>
+                    <rect x="88" y="248" width="28" height="48" fill="#080B0E" class="sv-drift"/>
+                    <text x="32" y="58" font-size="10" fill="#E8EEF4">CAM-01</text>
+                    <circle cx="94" cy="54" r="3" fill="#FF5A5A" class="sv-blink"/>
+                    <text x="268" y="58" font-size="9" fill="#36E2A0" text-anchor="end">TC 14:32:08:17</text>
+                    <rect x="24" y="272" width="250" height="24" fill="rgba(0,0,0,.5)"/>
+                    <text x="34" y="288" font-size="9" fill="#7E8C99">GRID 2×2 · 9,842 CH ONLINE</text>
+                  </g>
+                  <!-- 右上 CAM-02 -->
+                  <g>
+                    <rect x="288" y="40" width="128" height="124" rx="4" fill="url(#vg2)" stroke="#223140"/>
+                    <rect x="312" y="96" width="34" height="68" fill="#0A0E12"/>
+                    <rect x="372" y="112" width="24" height="52" fill="#0B0F13"/>
+                    <text x="296" y="58" font-size="9" fill="#E8EEF4">CAM-02</text>
+                    <circle cx="352" cy="54" r="2.5" fill="#FF5A5A" class="sv-blink"/>
+                    <text x="408" y="156" font-size="8" fill="#55636F" text-anchor="end">H.265</text>
+                  </g>
+                  <!-- 右下 CAM-03 -->
+                  <g>
+                    <rect x="288" y="172" width="128" height="124" rx="4" fill="url(#vg2)" stroke="#223140"/>
+                    <rect x="306" y="120" width="0" height="0"/>
+                    <rect x="330" y="228" width="60" height="68" fill="#0A0E12"/>
+                    <rect x="298" y="240" width="20" height="56" fill="#0B0F13" class="sv-drift"/>
+                    <text x="296" y="190" font-size="9" fill="#E8EEF4">CAM-03</text>
+                    <circle cx="352" cy="186" r="2.5" fill="#FF5A5A" class="sv-blink"/>
+                    <text x="408" y="288" font-size="8" fill="#55636F" text-anchor="end">1080P</text>
+                  </g>
+                  <!-- 角括号 -->
+                  <path d="M12 12h14M12 12v14M428 12h-14M428 12v14M12 308h14M12 308v-14M428 308h-14M428 308v-14" stroke="#36E2A0" stroke-width="1.5" opacity=".7"/>
+                </svg>
+              </div>
             </div>
-            <div class="feature-card">
-                <span class="feature-icon">📂</span>
-                <div class="feature-title">智能历史回放</div>
-                <div class="feature-desc">时间轴精准定位，多倍速播放，逐帧控制</div>
+            <div class="slide-info">
+              <div class="slide-no">01 / VIDEO SURVEILLANCE</div>
+              <h3>视频监控管理平台</h3>
+              <p>面向大中型安防项目的集中式视频管理，千路级设备接入、智能转码分发、电子地图与告警联动一体化，Web 端免插件即可直播预览。</p>
+              <ul class="feat">
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>千路级设备并发接入</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>H.265 智能转码分发</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>电子地图与告警联动</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>Web 免插件直播预览</li>
+              </ul>
+              <button class="link-btn" data-demo data-product="vms">预约该产品演示
+                <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+              </button>
             </div>
-            <div class="feature-card">
-                <span class="feature-icon">🗺️</span>
-                <div class="feature-title">设备地图可视化</div>
-                <div class="feature-desc">摄像头位置一目了然，地理信息集成</div>
+          </article>
+
+          <!-- 幻灯 2：智能会议系统 -->
+          <article class="slide">
+            <div class="slide-visual corners">
+              <div class="viz-bar"><span class="l"><i class="viz-dot"></i>CONF-8821 · 4 PARTICIPANTS</span><span>1080P60</span></div>
+              <div class="viz-body">
+                <svg viewBox="0 0 440 320" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16262B"/><stop offset="1" stop-color="#0B1216"/></linearGradient>
+                    <linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141D2B"/><stop offset="1" stop-color="#0B1116"/></linearGradient>
+                    <linearGradient id="cg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#122420"/><stop offset="1" stop-color="#0A1210"/></linearGradient>
+                    <linearGradient id="cg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181D24"/><stop offset="1" stop-color="#0C1015"/></linearGradient>
+                  </defs>
+                  <rect width="440" height="320" fill="#0A0F14"/>
+                  <!-- 参会人 1（发言中） -->
+                  <g>
+                    <rect x="24" y="40" width="193" height="106" rx="4" fill="url(#cg1)" stroke="#36E2A0" stroke-opacity=".8"/>
+                    <circle cx="106" cy="76" r="17" fill="rgba(54,226,160,.14)"/>
+                    <circle cx="106" cy="70" r="7" fill="#9FB0BE"/>
+                    <path d="M92 92c1-9 7-13 14-13s13 4 14 13z" fill="#9FB0BE"/>
+                    <rect x="32" y="120" width="92" height="17" rx="3" fill="rgba(0,0,0,.55)"/>
+                    <text x="40" y="132" font-size="9" fill="#C7D2DC">张工 · 总部主会场</text>
+                    <g fill="#36E2A0">
+                      <rect x="176" y="52" width="4" height="14" class="sv-vbar"/>
+                      <rect x="183" y="50" width="4" height="16" class="sv-vbar"/>
+                      <rect x="190" y="54" width="4" height="12" class="sv-vbar"/>
+                      <rect x="197" y="52" width="4" height="14" class="sv-vbar"/>
+                    </g>
+                  </g>
+                  <!-- 参会人 2 -->
+                  <g>
+                    <rect x="223" y="40" width="193" height="106" rx="4" fill="url(#cg2)" stroke="#223140"/>
+                    <circle cx="319" cy="76" r="15" fill="rgba(120,160,220,.12)"/>
+                    <circle cx="319" cy="71" r="6.5" fill="#8A9AAB"/>
+                    <path d="M306 91c1-8 6-12 13-12s12 4 13 12z" fill="#8A9AAB"/>
+                    <rect x="231" y="120" width="86" height="17" rx="3" fill="rgba(0,0,0,.55)"/>
+                    <text x="239" y="132" font-size="9" fill="#C7D2DC">李总 · 上海分部</text>
+                  </g>
+                  <!-- 参会人 3 -->
+                  <g>
+                    <rect x="24" y="152" width="193" height="106" rx="4" fill="url(#cg3)" stroke="#223140"/>
+                    <circle cx="120" cy="188" r="15" fill="rgba(54,226,160,.09)"/>
+                    <circle cx="120" cy="183" r="6.5" fill="#9FB0BE"/>
+                    <path d="M107 203c1-8 6-12 13-12s12 4 13 12z" fill="#9FB0BE"/>
+                    <rect x="32" y="232" width="100" height="17" rx="3" fill="rgba(0,0,0,.55)"/>
+                    <text x="40" y="244" font-size="9" fill="#C7D2DC">王医师 · 会诊室 A</text>
+                  </g>
+                  <!-- 参会人 4（移动端） -->
+                  <g>
+                    <rect x="223" y="152" width="193" height="106" rx="4" fill="url(#cg4)" stroke="#223140"/>
+                    <circle cx="319" cy="188" r="15" fill="rgba(150,150,150,.1)"/>
+                    <circle cx="319" cy="183" r="6.5" fill="#8A9AAB"/>
+                    <path d="M306 203c1-8 6-12 13-12s12 4 13 12z" fill="#8A9AAB"/>
+                    <rect x="231" y="232" width="80" height="17" rx="3" fill="rgba(0,0,0,.55)"/>
+                    <text x="239" y="244" font-size="9" fill="#C7D2DC">移动端入会</text>
+                  </g>
+                  <!-- 工具栏 -->
+                  <rect x="140" y="274" width="160" height="30" rx="15" fill="#131B22" stroke="#223140"/>
+                  <circle cx="167" cy="289" r="8" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                  <path d="M163.5 289v-3a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                  <circle cx="193" cy="289" r="8" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                  <circle cx="219" cy="289" r="8" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                  <circle cx="247" cy="289" r="9" fill="#E5484D"/>
+                  <path d="M241.5 288.5c3.4-2.6 7.6-2.6 11 0v2.2l-2.6.5-.8-1.8a8.4 8.4 0 0 0-4.2 0l-.8 1.8-2.6-.5z" fill="#fff"/>
+                  <path d="M12 12h14M12 12v14M428 12h-14M428 12v14M12 308h14M12 308v-14M428 308h-14M428 308v-14" stroke="#36E2A0" stroke-width="1.5" opacity=".7"/>
+                </svg>
+              </div>
             </div>
-            <div class="feature-card">
-                <span class="feature-icon">⚡</span>
-                <div class="feature-title">高性能渲染</div>
-                <div class="feature-desc">流畅的视频流处理能力，低延迟高帧率</div>
+            <div class="slide-info">
+              <div class="slide-no">02 / VIDEO CONFERENCE</div>
+              <h3>智能会议系统</h3>
+              <p>MCU + SFU 混合架构的多方可视会议，1080P60 高清多画面，屏幕共享、会议录制直转直播，兼容 SIP 传统终端平滑入会。</p>
+              <ul class="feat">
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>MCU+SFU 混合架构</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>1080P60 高清多画面</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>会议录制直转直播</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>SIP 终端兼容</li>
+              </ul>
+              <button class="link-btn" data-demo data-product="meeting">预约该产品演示
+                <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+              </button>
             </div>
-            <div class="feature-card">
-                <span class="feature-icon">📱</span>
-                <div class="feature-title">响应式设计</div>
-                <div class="feature-desc">完美适配桌面与移动端设备</div>
+          </article>
+
+          <!-- 幻灯 3：安卓推流端 -->
+          <article class="slide">
+            <div class="slide-visual corners">
+              <div class="viz-bar"><span class="l"><i class="viz-dot"></i>ANDROID BROADCASTER</span><span>MULTI-PROTOCOL</span></div>
+              <div class="viz-body">
+                <svg viewBox="0 0 440 320" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2833"/><stop offset="1" stop-color="#0C1319"/></linearGradient>
+                  </defs>
+                  <rect width="440" height="320" fill="#0A0F14"/>
+                  <!-- 左：流媒体服务器节点 -->
+                  <g>
+                    <rect x="36" y="136" width="66" height="48" rx="6" fill="#0D141B" stroke="#2A3B4D"/>
+                    <path d="M46 152h46M46 164h46" stroke="#2A3B4D" stroke-width="1.5"/>
+                    <circle cx="52" cy="158" r="2" fill="#36E2A0"/>
+                    <text x="69" y="198" font-size="8" fill="#7E8C99" text-anchor="middle">MEDIA SVC</text>
+                  </g>
+                  <path d="M102 160h48" stroke="#2E4152" stroke-width="1.5" class="sv-flow" fill="none"/>
+                  <!-- 手机 -->
+                  <rect x="150" y="24" width="140" height="272" rx="17" fill="#0D141B" stroke="#2A3B4D" stroke-width="1.6"/>
+                  <rect x="160" y="36" width="120" height="248" rx="9" fill="url(#pg)"/>
+                  <circle cx="172" cy="50" r="3" fill="#FF5A5A" class="sv-blink"/>
+                  <text x="180" y="54" font-size="9" fill="#E8EEF4">LIVE 00:42:17</text>
+                  <!-- 预览区人物剪影 -->
+                  <circle cx="222" cy="118" r="17" fill="#0A0E12"/>
+                  <path d="M197 168c0-21 11-33 25-33s25 12 25 33z" fill="#0A0E12"/>
+                  <!-- 参数竖排 -->
+                  <text x="168" y="86" font-size="8" fill="#7E8C99">1080P</text>
+                  <text x="168" y="98" font-size="8" fill="#7E8C99">60 FPS</text>
+                  <text x="168" y="110" font-size="8" fill="#36E2A0">4.2 Mbps</text>
+             
+                  <!-- 录制按钮 -->
+                  <circle cx="222" cy="258" r="13" fill="rgba(229,72,77,.16)" stroke="#E5484D" stroke-width="1.5"/>
+                  <circle cx="222" cy="258" r="6" fill="#E5484D"/>
+                  <!-- 右：CDN 节点 -->
+                  <g>
+                    <rect x="338" y="136" width="66" height="48" rx="6" fill="#0D141B" stroke="#2A3B4D"/>
+                    <path d="M348 152h46M348 164h46" stroke="#2A3B4D" stroke-width="1.5"/>
+                    <circle cx="354" cy="158" r="2" fill="#36E2A0"/>
+                    <text x="371" y="198" font-size="8" fill="#7E8C99" text-anchor="middle">CDN EDGE</text>
+                  </g>
+                  <path d="M290 160h48" stroke="#2E4152" stroke-width="1.5" class="sv-flow" fill="none"/>
+                  <!-- 信号波弧 -->
+                  <path d="M146 142a36 36 0 0 0 0 36" stroke="#36E2A0" stroke-width="1.5" fill="none" opacity=".9" class="sv-pulse"/>
+                  <path d="M138 134a48 48 0 0 0 0 52" stroke="#36E2A0" stroke-width="1.5" fill="none" opacity=".5" class="sv-pulse2"/>
+                  <path d="M294 142a36 36 0 0 1 0 36" stroke="#36E2A0" stroke-width="1.5" fill="none" opacity=".9" class="sv-pulse2"/>
+                  <path d="M302 134a48 48 0 0 1 0 52" stroke="#36E2A0" stroke-width="1.5" fill="none" opacity=".5" class="sv-pulse"/>
+                  <path d="M12 12h14M12 12v14M428 12h-14M428 12v14M12 308h14M12 308v-14M428 308h-14M428 308v-14" stroke="#36E2A0" stroke-width="1.5" opacity=".7"/>
+                </svg>
+              </div>
             </div>
+            <div class="slide-info">
+              <div class="slide-no">03 / ANDROID BROADCAST</div>
+              <h3>安卓推流端</h3>
+              <p>面向移动采集场景的多协议推流 SDK 与成品 App，RTMP / GB28181 三协议并发输出，内置美颜滤镜与弱网对抗，断网自动重连续推。</p>
+              <ul class="feat">
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>三协议并发推流输出</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>美颜滤镜与智能补帧</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>断网重连续推保护</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>横竖屏自适应布局</li>
+              </ul>
+              <button class="link-btn" data-demo data-product="android">预约该产品演示
+                <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- 幻灯 4：GB28181 接入平台 -->
+          <article class="slide">
+            <div class="slide-visual corners">
+              <div class="viz-bar"><span class="l"><i class="viz-dot"></i>GB28181 GATEWAY</span><span>SIP :5060</span></div>
+              <div class="viz-body">
+                <svg viewBox="0 0 440 320" preserveAspectRatio="xMidYMid meet">
+                  <rect width="440" height="320" fill="#0A0F14"/>
+                  <!-- 上级平台 -->
+                  <g>
+                    <rect x="158" y="32" width="124" height="46" rx="6" fill="#0F1720" stroke="#2A3B4D"/>
+                    <text x="220" y="52" font-size="11" fill="#E8EEF4" text-anchor="middle">上级平台</text>
+                    <text x="220" y="67" font-size="8" fill="#7E8C99" text-anchor="middle">GB/T 28181-2016</text>
+                  </g>
+                  <!-- 信令网关 -->
+                  <g>
+                    <rect x="138" y="136" width="164" height="54" rx="6" fill="rgba(54,226,160,.06)" stroke="#36E2A0" stroke-opacity=".85"/>
+                    <text x="220" y="158" font-size="11" fill="#36E2A0" text-anchor="middle">GB28181 信令网关</text>
+                    <text x="220" y="175" font-size="8" fill="#7E8C99" text-anchor="middle">SIP :5060 / CASCADE</text>
+                    <text x="312" y="168" font-size="7" fill="#55636F">SM4 ENCRYPTED</text>
+                  </g>
+                  <!-- 连线：网关→平台 -->
+                  <path d="M198 136L204 78" stroke="#2E4152" stroke-width="1.5" fill="none" class="sv-flow"/>
+                  <path d="M242 136L236 78" stroke="#2E4152" stroke-width="1.5" fill="none" class="sv-flow"/>
+                  <!-- IPC 节点 -->
+                  <g>
+                    <path d="M70 232L362 232" stroke="none"/>
+                    <rect x="40" y="240" width="64" height="36" rx="5" fill="#0D141B" stroke="#2A3B4D"/>
+                    <rect x="50" y="250" width="26" height="14" rx="3" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                    <circle cx="82" cy="257" r="3" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                    <circle cx="49" cy="284" r="2.5" fill="#36E2A0" class="sv-pulse"/>
+                    <text x="72" y="298" font-size="8" fill="#7E8C99" text-anchor="middle">IPC-01</text>
+                  </g>
+                  <g>
+                    <rect x="188" y="240" width="64" height="36" rx="5" fill="#0D141B" stroke="#2A3B4D"/>
+                    <rect x="198" y="250" width="26" height="14" rx="3" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                    <circle cx="230" cy="257" r="3" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                    <circle cx="197" cy="284" r="2.5" fill="#36E2A0" class="sv-pulse2"/>
+                    <text x="220" y="298" font-size="8" fill="#7E8C99" text-anchor="middle">IPC-02</text>
+                  </g>
+                  <g>
+                    <rect x="336" y="240" width="64" height="36" rx="5" fill="#0D141B" stroke="#2A3B4D"/>
+                    <rect x="346" y="250" width="26" height="14" rx="3" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                    <circle cx="378" cy="257" r="3" fill="none" stroke="#7E8C99" stroke-width="1.5"/>
+                    <circle cx="345" cy="284" r="2.5" fill="#36E2A0" class="sv-pulse"/>
+                    <text x="368" y="298" font-size="8" fill="#7E8C99" text-anchor="middle">IPC-03</text>
+                  </g>
+                  <!-- 连线：IPC→网关 -->
+                  <path d="M72 240L170 190" stroke="#2E4152" stroke-width="1.5" fill="none" class="sv-flow"/>
+                  <path d="M220 240L220 190" stroke="#2E4152" stroke-width="1.5" fill="none" class="sv-flow"/>
+                  <path d="M368 240L270 190" stroke="#2E4152" stroke-width="1.5" fill="none" class="sv-flow"/>
+                  <text x="428" y="52" font-size="9" fill="#7E8C99" text-anchor="end">REGISTERED 3 / ONLINE 3</text>
+                  <path d="M12 12h14M12 12v14M428 12h-14M428 12v14M12 308h14M12 308v-14M428 308h-14M428 308v-14" stroke="#36E2A0" stroke-width="1.5" opacity=".7"/>
+                </svg>
+              </div>
+            </div>
+            <div class="slide-info">
+              <div class="slide-no">04 / GB28181 GATEWAY</div>
+              <h3>GB28181 接入平台</h3>
+              <p>符合 GB/T 28181-2016 标准的信令网关，完成设备注册、目录订阅、实时点播与录像检索，支持多级平台级联，为跨系统视频互联提供标准通路。</p>
+              <ul class="feat">
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>设备注册与目录订阅</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>实时点播 · 录像检索</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>多级平台级联对接</li>
+                <li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>符合 GB/T 28181-2016</li>
+              </ul>
+              <button class="link-btn" data-demo data-product="gb28181">预约该产品演示
+                <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+              </button>
+            </div>
+          </article>
+
         </div>
-    </section>
+      </div>
+      <div class="car-foot">
+        <span class="car-count"><b id="carIdx">01</b> / <span id="carTotal">04</span></span>
+        <div class="car-progress"><i id="carBar"></i></div>
+        <div class="car-dots" id="carDots"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- ==================== 视频监控功能 ==================== -->
-    <section id="video-monitoring">
-        <div class="container-wide">
-            <div class="section-header">
-                <h2 class="section-title">实时视频监控</h2>
-                <p class="section-subtitle">
-                    强大的多窗口视频监控能力，灵活的布局切换，专业的设备管理
-                </p>
-            </div>
-
-            <div class="two-column-layout">
-                <div class="content-text">
-                    <h3>多窗口布局系统</h3>
-                    <p>
-                        系统提供<span class="highlight">四种分屏模式</span>：1分屏、4分屏、8分屏、9分屏，
-                        可根据实际监控需求灵活选择。每个视频窗口独立可控，支持单击选中、双击全屏操作。
-                    </p>
-
-                    <h3>设备树管理</h3>
-                    <p>
-                        左侧边栏以<span class="highlight">树形结构</span>组织所有监控设备，按区域分组（如A栋、B栋），
-                        支持展开/折叠操作。点击设备节点可快速将其视频流加载到选中的监控窗口中。
-                    </p>
-
-                    <h3>专业控制面板</h3>
-                    <ul>
-                        <li>一键切换布局模式（1/4/8/9分屏）</li>
-                        <li>音频开关控制，避免多路干扰</li>
-                        <li>全屏模式，沉浸式监控体验</li>
-                        <li>窗口最大化，聚焦重点区域</li>
-                    </ul>
-                </div>
-
-                <div class="image-showcase">
-                    <img src="/api/placeholder/650/480" alt="视频监控主界面">
-                    <div class="image-caption">4分屏布局 · 设备树导航 · 专业工具栏</div>
-                </div>
-            </div>
+<!-- ===== 产品矩阵 ===== -->
+<section class="sec" id="matrix" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="mono-tag">02 / PRODUCT MATRIX</span>
+        <h2>产品矩阵<span class="dot">。</span></h2>
+        <p>六大产品模块既可独立交付，也可组合成完整的行业解决方案。点击卡片可预约对应产品演示。</p>
+      </div>
+    </div>
+    <div class="pgrid">
+      <article class="pcard corners reveal" data-product="vms" style="--span:7">
+        <div class="pcard-top">
+          <div class="pcard-icon"><svg class="ic"><use href="#i-cam"/></svg></div>
+          <span class="pcard-no">MODULE 01</span>
         </div>
-    </section>
-
-    <!-- ==================== 侧边栏特性 ==================== -->
-    <section id="sidebar-feature">
-        <div class="container-wide">
-            <div class="section-header">
-                <h2 class="section-title">智能侧边栏设计</h2>
-                <p class="section-subtitle">
-                    空间优化的可折叠侧边栏，流畅的交互体验
-                </p>
-            </div>
-
-            <div class="content-block">
-                <div class="content-text">
-                    <h3>空间优化机制</h3>
-                    <p>
-                        采用专业的<span class="highlight">侧边栏折叠机制</span>，点击边缘的收缩按钮即可将设备树完全隐藏，
-                        最大化视频监控区域。再次点击即可恢复，300ms 流畅过渡动画。
-                    </p>
-
-                    <h3>树形导航结构</h3>
-                    <p>
-                        设备按层级组织：
-                    </p>
-                    <ul>
-                        <li><strong>文件夹图标</strong>表示区域分组（如 A栋、B栋）</li>
-                        <li><strong>摄像头图标</strong>表示具体设备（如 IPC-01、IPC-02）</li>
-                        <li><strong>箭头指示器</strong>清晰标识节点展开状态</li>
-                        <li><strong>蓝色左边框</strong>强调当前选中项</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="image-grid">
-                <div class="image-item">
-                    <img src="/api/placeholder/550/380" alt="侧边栏展开状态">
-                    <div class="image-caption">展开状态：完整的设备树层级结构</div>
-                </div>
-                <div class="image-item">
-                    <img src="/api/placeholder/550/380" alt="侧边栏折叠状态">
-                    <div class="image-caption">折叠状态：最大化视频显示区域</div>
-                </div>
-            </div>
-
-            <div class="content-block" style="margin-top: 40px;">
-                <div class="content-text">
-                    <h3>交互体验设计</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 25px;">
-                        <div style="background: var(--bg-dark); padding: 24px; border-radius: 10px; border: 1px solid var(--border-color);">
-                            <div style="font-size: 1.8rem; margin-bottom: 10px;">🖱️ 单击</div>
-                            <div style="color: var(--text-muted); font-size: 0.98rem;">选中设备并高亮显示</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 24px; border-radius: 10px; border: 1px solid var(--border-color);">
-                            <div style="font-size: 1.8rem; margin-bottom: 10px;">🖱️🖱️ 双击</div>
-                            <div style="color: var(--text-muted); font-size: 0.98rem;">立即在当前窗口播放视频流</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 24px; border-radius: 10px; border: 1px solid var(--border-color);">
-                            <div style="font-size: 1.8rem; margin-bottom: 10px;">⌨️ 键盘</div>
-                            <div style="color: var(--text-muted); font-size: 0.98rem;">支持键盘导航和无障碍访问</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <h3>视频监控管理平台<em>VMS</em></h3>
+        <p>面向城市级与园区级安防项目，单集群支持 10,000 路摄像机接入，H.265 / H.264 智能转码分发，Web 免插件预览，电子地图、智能检索与告警联动一体化。</p>
+        <div class="chips"><span>千路接入</span><span>电子地图</span><span>智能检索</span><span>告警联动</span><span>Web 直播</span></div>
+        <div class="pcard-foot">
+          <span class="mono-live"><i class="dot-live"></i>LIVE <b data-live="9842">9,842</b> CH ONLINE</span>
+          <span class="pcard-arrow"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
         </div>
-    </section>
+      </article>
 
-    <!-- ==================== 历史录像回放 ==================== -->
-    <section id="history-playback">
-        <div class="container-wide">
-            <div class="section-header">
-                <h2 class="section-title">历史录像回放</h2>
-                <p class="section-subtitle">
-                    专业级时间轴控制系统，精准定位每一秒
-                </p>
-            </div>
-
-            <div class="image-showcase" style="margin-bottom: 50px;">
-                <img src="/api/placeholder/1200/650" alt="历史录像回放界面">
-                <div class="image-caption">完整的历史录像回放工作区</div>
-            </div>
-
-            <div class="two-column-layout">
-                <div class="content-text">
-                    <h3>文件筛选系统</h3>
-                    <p>
-                        左侧筛选面板支持按<span class="highlight">摄像头</span>和<span class="highlight">日期</span>双重过滤，
-                        快速定位目标录像文件。文件列表清晰显示：
-                    </p>
-                    <ul>
-                        <li>完整文件名（含摄像头编号和时间戳）</li>
-                        <li>录制起始时间</li>
-                        <li>录像时长</li>
-                    </ul>
-
-                    <h3>OSD 信息叠加</h3>
-                    <p>
-                        播放时自动显示摄像头名称和<span class="tag">回放</span>状态标签，
-                        便于识别当前查看的内容来源。
-                    </p>
-                </div>
-
-                <div class="content-text">
-                    <h3>时间轴控制面板</h3>
-                    <p>
-                        底部时间轴采用专业级设计：
-                    </p>
-                    <ul>
-                        <li><span class="highlight">绿色分段条</span>：可视化显示录像片段的时间分布</li>
-                        <li><span class="highlight">进度指示器</span>：实时跟踪播放位置，支持拖拽跳转</li>
-                        <li><span class="highlight">精确时间显示</span>：HH:MM:SS 格式化展示</li>
-                    </ul>
-
-                    <h3>完整播放控制</h3>
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
-                        <span class="tag">▶️ 播放/暂停</span>
-                        <span class="tag">⏹ 停止重置</span>
-                        <span class="tag">⏪ 慢放 (0.25x)</span>
-                        <span class="tag">⏩ 快进 (4x)</span>
-                        <span class="tag">⏮ 上一帧</span>
-                        <span class="tag">⏭ 下一帧</span>
-                    </div>
-                </div>
-            </div>
+      <article class="pcard corners reveal" data-product="meeting" style="--span:5">
+        <div class="pcard-top">
+          <div class="pcard-icon"><svg class="ic"><use href="#i-meet"/></svg></div>
+          <span class="pcard-no">MODULE 02</span>
         </div>
-    </section>
-
-    <!-- ==================== 电子地图 ==================== -->
-    <section id="map-view">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">电子地图</h2>
-                <p class="section-subtitle">
-                    设备地理分布可视化，空间维度统一管理
-                </p>
-            </div>
-
-            <div class="image-showcase" style="max-width: 900px; margin: 0 auto 50px;">
-                <img src="/api/placeholder/900/550" alt="电子地图界面">
-                <div class="image-caption">设备位置可视化 · 工程制图网格背景</div>
-            </div>
-
-            <div class="content-block">
-                <div class="content-text">
-                    <h3>核心功能</h3>
-                    
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 30px;">
-                        <div>
-                            <h4 style="color: var(--primary-color); font-size: 1.2rem; margin-bottom: 12px;">📍 可视化定位</h4>
-                            <p style="color: var(--text-muted);">
-                                以图形化方式展示所有摄像头的物理位置，使用地图标记点标注每个设备的安装地点。
-                                鼠标悬停可查看设备编号和名称。
-                            </p>
-                        </div>
-                        <div>
-                            <h4 style="color: var(--primary-color); font-size: 1.2rem; margin-bottom: 12px;">📐 网格背景</h4>
-                            <p style="color: var(--text-muted);">
-                                采用专业的工程制图风格网格背景，便于估算相对距离和方位，
-                                适合园区、楼宇等场景的安防布防规划。
-                            </p>
-                        </div>
-                    </div>
-
-                    <h3 style="margin-top: 40px;">扩展性规划</h3>
-                    <p>该模块可进一步集成以下高级功能：</p>
-                    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px;">
-                        <span class="tag">GIS 地理信息系统</span>
-                        <span class="tag">实时轨迹追踪</span>
-                        <span class="tag">电子围栏告警</span>
-                        <span class="tag">热力图分析</span>
-                        <span class="tag">路径规划</span>
-                        <span class="tag">区域统计</span>
-                    </div>
-                </div>
-            </div>
+        <h3>智能会议系统<em>MCU/SFU</em></h3>
+        <p>MCU + SFU 混合架构多方会议，1080P60 高清多画面，会议录制直转直播流，SIP 终端平滑入会。</p>
+        <div class="chips"><span>1080P60</span><span>屏幕共享</span><span>录制转直播</span><span>SIP 兼容</span></div>
+        <div class="pcard-foot">
+          <span class="mono-live"><i class="dot-live"></i>MCU <b>128</b> PORTS</span>
+          <span class="pcard-arrow"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
         </div>
-    </section>
+      </article>
 
-    <!-- ==================== UI 设计规范 ==================== -->
-    <section id="ui-design">
-        <div class="container-wide">
-            <div class="section-header">
-                <h2 class="section-title">专业 UI 设计</h2>
-                <p class="section-subtitle">
-                    企业级用户体验，深色主题减少视觉疲劳
-                </p>
-            </div>
-
-            <div class="image-showcase" style="max-width: 1100px; margin: 0 auto 50px;">
-                <img src="/api/placeholder/1100/180" alt="顶部导航栏">
-                <div class="image-caption">顶部导航栏 · 品牌标识 · 多标签切换</div>
-            </div>
-
-            <div class="content-block">
-                <div class="content-text">
-                    <h3>深色主题配色方案</h3>
-                    <p>
-                        采用专业的深色配色体系，减少长时间观看的视觉疲劳，同时突出视频内容的色彩表现。
-                    </p>
-
-                    <table class="specs-table" style="margin-top: 30px;">
-                        <thead>
-                            <tr>
-                                <th>元素类型</th>
-                                <th>色值</th>
-                                <th>用途说明</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>主背景</strong></td>
-                                <td><code style="color: var(--primary-color);">#0f1215</code></td>
-                                <td>页面主体背景色</td>
-                            </tr>
-                            <tr>
-                                <td><strong>面板背景</strong></td>
-                                <td><code style="color: var(--primary-color);">#1b2028</code></td>
-                                <td>卡片、侧边栏背景</td>
-                            </tr>
-                            <tr>
-                                <td><strong>主色调</strong></td>
-                                <td><code style="color: var(--primary-color);">#3d8bfd</code></td>
-                                <td>强调、交互元素</td>
-                            </tr>
-                            <tr>
-                                <td><strong>主文字</strong></td>
-                                <td><code style="color: var(--primary-color);">#e0e0e0</code></td>
-                                <td>标题、正文</td>
-                            </tr>
-                            <tr>
-                                <td><strong>辅助文字</strong></td>
-                                <td><code style="color: var(--primary-color);">#8b9bb4</code></td>
-                                <td>描述、次要信息</td>
-                            </tr>
-                            <tr>
-                                <td><strong>边框</strong></td>
-                                <td><code style="color: var(--primary-color);">#2f3846</code></td>
-                                <td>分隔线、轮廓</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <h3 style="margin-top: 45px;">组件一致性规范</h3>
-                    <p>所有交互元素遵循统一的设计语言：</p>
-                    <ul>
-                        <li><strong>按钮 Hover 状态</strong>：平滑过渡动画，背景亮度提升</li>
-                        <li><strong>表单控件</strong>：聚焦时蓝色边框提示，清晰的视觉反馈</li>
-                        <li><strong>导航标签</strong>：激活态带下划线和半透明背景色</li>
-                        <li><strong>状态指示</strong>：录像状态红色闪烁圆点动画（1s 周期）</li>
-                    </ul>
-
-                    <h3 style="margin-top: 40px;">响应式布局参数</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 25px;">
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">60px</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">顶部导航栏高度</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">260px / 0px</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">侧边栏宽度</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">Flex</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">主内容区域</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="color: var(--primary-color); font-size: 1.5rem; font-weight: 700;">50px</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">工具栏固定高度</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <article class="pcard corners reveal" data-product="android" style="--span:5">
+        <div class="pcard-top">
+          <div class="pcard-icon"><svg class="ic"><use href="#i-phone"/></svg></div>
+          <span class="pcard-no">MODULE 03</span>
         </div>
-    </section>
-
-    <!-- ==================== 技术规格 ==================== -->
-    <section id="technical-specs">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">技术规格</h2>
-                <p class="section-subtitle">
-                    先进的技术栈，卓越的性能表现
-                </p>
-            </div>
-
-            <div class="content-block">
-                <div class="content-text">
-                    <h3>前端技术栈</h3>
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 25px 0;">
-                        <span class="tag">HTML5 + CSS3</span>
-                        <span class="tag">原生 JavaScript</span>
-                        <span class="tag">CSS Grid</span>
-                        <span class="tag">Flexbox</span>
-                        <span class="tag">CSS Variables</span>
-                        <span class="tag">CSS Transitions</span>
-                    </div>
-
-                    <h3>性能指标</h3>
-                    <table class="specs-table">
-                        <thead>
-                            <tr>
-                                <th>指标项</th>
-                                <th>数值</th>
-                                <th>说明</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>初始加载时间</td>
-                                <td><strong>&lt; 50ms</strong></td>
-                                <td>无外部依赖，极轻量</td>
-                            </tr>
-                            <tr>
-                                <td>内存占用</td>
-                                <td><strong>优化缓存</strong></td>
-                                <td>智能视频缓存机制</td>
-                            </tr>
-                            <tr>
-                                <td>帧率支持</td>
-                                <td><strong>最高 60fps</strong></td>
-                                <td>跟随源视频帧率</td>
-                            </tr>
-                            <tr>
-                                <td>网络延迟</td>
-                                <td><strong>&lt; 200ms</strong></td>
-                                <td>局域网环境测试</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <h3 style="margin-top: 45px;">浏览器兼容性</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 25px;">
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="font-size: 1.8rem; margin-bottom: 8px;">🌐</div>
-                            <div style="font-weight: 600; color: #fff;">Chrome</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem;">80+</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="font-size: 1.8rem; margin-bottom: 8px;">🦊</div>
-                            <div style="font-weight: 600; color: #fff;">Firefox</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem;">75+</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="font-size: 1.8rem; margin-bottom: 8px;">🧭</div>
-                            <div style="font-weight: 600; color: #fff;">Safari</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem;">13+</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 20px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
-                            <div style="font-size: 1.8rem; margin-bottom: 8px;">📦</div>
-                            <div style="font-weight: 600; color: #fff;">Edge</div>
-                            <div style="color: var(--text-muted); font-size: 0.9rem;">80+</div>
-                        </div>
-                    </div>
-
-                    <h3 style="margin-top: 45px;">视频处理能力</h3>
-                    <ul>
-                        <li>HTML5 `<code style="color: var(--primary-color);">&lt;video&gt;</code>` 元素原生支持</li>
-                        <li>HLS / DASH 流媒体协议兼容</li>
-                        <li>自动循环播放 + 静音策略（符合浏览器政策）</li>
-                        <li>Fullscreen API 集成，支持全屏监控</li>
-                    </ul>
-                </div>
-            </div>
+        <h3>安卓推流 SDK<em>BROADCASTER</em></h3>
+        <p>RTMP / RTSP / GB28181 三协议并发推流，内置弱网对抗算法，断网自动重连续推，5 秒极速开播。</p>
+        <div class="chips"><span>多协议并发</span><span>美颜滤镜</span><span>断网重连</span><span>5s 开播</span></div>
+        <div class="pcard-foot">
+          <span class="mono-live"><i class="dot-live"></i>SDK <b>Android 5.0+</b></span>
+          <span class="pcard-arrow"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
         </div>
-    </section>
+      </article>
 
-    <!-- ==================== FOOTER ==================== -->
-    <footer>
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-logo">🎥 智能视频监控系统 Pro</div>
-                
-                <div class="footer-info">
-                    <p><strong>版本：</strong>v2.0 Professional Edition</p>
-                    <p><strong>适用场景：</strong>智慧园区 · 楼宇安防 · 工厂监控 · 零售连锁</p>
-                    <p><strong>部署方式：</strong>本地化部署 / 云端 SaaS 服务</p>
-                </div>
-
-                <div class="footer-contact">
-                    <p>📧 Email: support@videosys.pro</p>
-                    <p>🌐 Website: www.videosys.pro</p>
-                    <p>📱 技术支持: 400-XXX-XXXX</p>
-                </div>
-
-                <div class="copyright">
-                    © 2023 Video Surveillance Team. All rights reserved.
-                </div>
-            </div>
+      <article class="pcard corners reveal" data-product="gb28181" style="--span:7">
+        <div class="pcard-top">
+          <div class="pcard-icon"><svg class="ic"><use href="#i-shield"/></svg></div>
+          <span class="pcard-no">MODULE 04</span>
         </div>
-    </footer>
+        <h3>GB28181 信令网关<em>GB/T 28181-2016</em></h3>
+        <p>符合 GB/T 28181-2016 国标，完成设备注册、目录订阅、实时点播、录像检索与多级级联，配合国密 SM4 加密通道，为跨平台视频互联提供安全的标准通路。</p>
+        <div class="chips"><span>28181-2016</span><span>多级级联</span><span>录像检索</span><span>国密加密</span><span>SIP 信令</span></div>
+        <div class="pcard-foot">
+          <span class="mono-live"><i class="dot-live"></i>REG <b data-live="12768">12,768</b> DEVICES</span>
+          <span class="pcard-arrow"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+        </div>
+      </article>
 
+      <article class="pcard corners reveal" data-product="server" style="--span:6">
+        <div class="pcard-top">
+          <div class="pcard-icon"><svg class="ic"><use href="#i-server"/></svg></div>
+          <span class="pcard-no">MODULE 05</span>
+        </div>
+        <h3>流媒体转发集群<em>MEDIA ENGINE</em></h3>
+        <p>自研内核的分布式流媒体服务，RTMP / GB28181 / WebRTC 协议互转，水平弹性扩容，边缘节点按需回源。</p>
+        <div class="chips"><span>协议互转</span><span>集群扩容</span><span>边缘回源</span><span>负载均衡</span></div>
+        <div class="pcard-foot">
+          <span class="mono-live"><i class="dot-live"></i>NODE <b>32</b> ACTIVE</span>
+          <span class="pcard-arrow"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+        </div>
+      </article>
+
+      <article class="pcard corners reveal" data-product="recording" style="--span:6">
+        <div class="pcard-top">
+          <div class="pcard-icon"><svg class="ic"><use href="#i-rec"/></svg></div>
+          <span class="pcard-no">MODULE 06</span>
+        </div>
+        <h3>录制与点播系统<em>VOD</em></h3>
+        <p>全量流自动化录制，秒级切片入库，HLS / DASH 点播分发，支持倍速播放与时间轴帧级检索。</p>
+        <div class="chips"><span>自动录制</span><span>秒级切片</span><span>倍速点播</span><span>时间轴检索</span></div>
+        <div class="pcard-foot">
+          <span class="mono-live"><i class="dot-live"></i>STORAGE <b>PB 级</b></span>
+          <span class="pcard-arrow"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 核心技术 ===== -->
+<section class="sec" id="tech">
+  <div class="wrap tech-grid">
+    <div class="tech-intro reveal">
+      <span class="mono-tag">03 / CORE TECH</span>
+      <h2>硬核的底层能力<span class="dot" style="color:var(--accent)">。</span></h2>
+      <p>所有产品共享同一套自研音视频内核。协议、编解码、传输与安全能力在底层打通，上层应用随取随用。</p>
+      <div class="chips">
+        <span>自研内核</span><span>软硬结合</span><span>全栈可控</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="acc open">
+        <button class="acc-head" aria-expanded="true">
+          <span class="acc-no">T-01</span><span class="acc-title">全协议栈互联</span><span class="acc-x"></span>
+        </button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-inner-pad">
+          <p>RTMP / RTSP / WebRTC / HLS / GB28181 统一信令调度，协议间无损互转——一路流一次接入，即可全网多协议分发。</p>
+          <div class="chips"><span>RTMP</span><span>WebRTC</span><span>GB28181</span><span>HLS / FLV</span></div>
+        </div></div></div>
+      </div>
+      <div class="acc">
+        <button class="acc-head" aria-expanded="false">
+          <span class="acc-no">T-02</span><span class="acc-title">智能编解码引擎</span><span class="acc-x"></span>
+        </button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-inner-pad">
+          <p>H.265 / H.264 / AV1 多编码器软硬自适应调度，同画质下带宽占用降低 40%，720P 高清直播仅需 1.2 Mbps。</p>
+          <div class="chips"><span>H.265</span><span>AV1</span><span>硬编硬解</span><span>场景自适应</span></div>
+        </div></div></div>
+      </div>
+      <div class="acc">
+        <button class="acc-head" aria-expanded="false">
+          <span class="acc-no">T-03</span><span class="acc-title">弱网对抗传输</span><span class="acc-x"></span>
+        </button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-inner-pad">
+          <p>FEC 前向纠错配合 ARQ 智能重传，公网 30% 丢包环境下画面依然流畅可看。</p>
+          <div class="chips"><span>FEC 纠错</span><span>ARQ 重传</span></div>
+        </div></div></div>
+      </div>
+      <div class="acc">
+        <button class="acc-head" aria-expanded="false">
+          <span class="acc-no">T-04</span><span class="acc-title">安全与合规</span><span class="acc-x"></span>
+        </button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-inner-pad">
+          <p>国密 SM4 / AES-128 全链路加密，视频水印溯源与播放鉴权，通过等保三级与国标符合性检测。</p>
+          <div class="chips"><span>SM4 国密</span><span>AES-128</span><span>水印溯源</span><span>等保三级</span></div>
+        </div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 信号链路 ===== -->
+<section class="sec" id="pipeline" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="mono-tag">04 / SIGNAL PIPELINE</span>
+        <h2>信号链路<span class="dot">。</span></h2>
+        <p>从镜头到屏幕的每一毫秒都被精确预算——五个环节，端到端 500ms 内完成呈现。</p>
+      </div>
+    </div>
+    <div class="pipe-wrap corners reveal">
+      <div class="pipe-line">
+        <div class="pnode">
+          <svg class="ic"><use href="#i-cam"/></svg>
+          <div class="nm">信号采集</div>
+          <div class="ds">摄像头 / 会议终端 / 手机</div>
+          <span class="lat">≤ 10 ms</span>
+        </div>
+        <div class="pipe"><i></i></div>
+        <div class="pnode">
+          <svg class="ic"><use href="#i-cpu"/></svg>
+          <div class="nm">编码压缩</div>
+          <div class="ds">H.265 硬编 · 软硬自适应</div>
+          <span class="lat">≤ 40 ms</span>
+        </div>
+        <div class="pipe"><i></i></div>
+        <div class="pnode">
+          <svg class="ic"><use href="#i-server"/></svg>
+          <div class="nm">流媒体集群</div>
+          <div class="ds">协议互转 · 智能转码</div>
+          <span class="lat">≤ 80 ms</span>
+        </div>
+        <div class="pipe"><i></i></div>
+        <div class="pnode">
+          <svg class="ic"><use href="#i-globe"/></svg>
+          <div class="nm">智能分发</div>
+          <div class="ds">CDN 边缘节点 · 按需回源</div>
+          <span class="lat">≤ 120 ms</span>
+        </div>
+        <div class="pipe"><i></i></div>
+        <div class="pnode">
+          <svg class="ic"><use href="#i-play"/></svg>
+          <div class="nm">终端呈现</div>
+          <div class="ds">Web / 移动端 / 指挥大屏</div>
+          <span class="lat">≤ 250 ms</span>
+        </div>
+      </div>
+      <div class="pipe-note">
+        <span>END-TO-END LATENCY <b>≤ 500 MS</b></span>
+        <span>PROTOCOL HOP <b>GB28181 → WebRTC</b></span>
+        <span>FAILOVER <b>AUTO / &lt; 3S</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 行业场景 ===== -->
+<section class="sec" id="scenes" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="mono-tag">05 / INDUSTRY SCENES</span>
+        <h2>行业落地<span class="dot">。</span></h2>
+        <p>已在 30+ 个城市的关键基础设施中稳定运行。</p>
+      </div>
+    </div>
+    <div class="scenes">
+      <div class="scard reveal" data-no="01">
+        <svg class="ic"><use href="#i-city"/></svg>
+        <h4>平安城市</h4>
+        <p>全市视频一张图，GB28181 级联接入，百路并发上墙调度。</p>
+      </div>
+      <div class="scard reveal" data-no="02">
+        <svg class="ic"><use href="#i-park"/></svg>
+        <h4>智慧园区</h4>
+        <p>周界防范、门禁联动与访客轨迹追溯，一屏统管园区安全。</p>
+      </div>
+      <div class="scard reveal" data-no="03">
+        <svg class="ic"><use href="#i-med"/></svg>
+        <h4>远程医疗</h4>
+        <p>多方高清会诊与手术示教直播，4K 术野画面毫秒级同步。</p>
+      </div>
+      <div class="scard reveal" data-no="04">
+        <svg class="ic"><use href="#i-radar"/></svg>
+        <h4>应急指挥</h4>
+        <p>前方单兵 5G 推流回传，后方指挥大屏多路信号融合研判。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-sec">
+  <div class="wrap">
+    <div class="cta-panel corners reveal">
+      <span class="mono-tag">[ GET STARTED ]</span>
+      <h2>让下一帧，<span class="hl">比想象更快抵达</span></h2>
+      <p>告诉我们你的场景与规模，解决方案工程师将为你定制端到端的音视频架构方案，并安排一对一产品演示。</p>
+      <div class="cta-btns">
+        <button class="btn btn-solid" data-demo>预约演示
+          <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </button>
+        <a class="btn btn-ghost" href="#matrix">浏览产品矩阵</a>
+      </div>
+      <div class="cta-meta"><span>私有化部署</span><span>源码级交付</span><span>7×24 支持响应</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M3 3h6M3 3v6M25 3h-6M25 3v6M3 25h6M3 25v-6M25 25h-6M25 25v-6" stroke="#36E2A0" stroke-width="2" stroke-linecap="round"/>
+            <path d="M11 9v10l8-5z" fill="#36E2A0"/>
+          </svg>
+          <span class="brand-t">STREAMLINK<small>流链科技</small></span>
+        </a>
+        <p>链接每一帧信号。专注于音视频全链路技术研发，为关键行业提供可靠的视听基础设施。</p>
+      </div>
+      <div class="foot-col">
+        <h5>产品</h5>
+        <a href="#products">视频监控平台</a>
+        <a href="#products">智能会议系统</a>
+        <a href="#products">安卓推流端</a>
+        <a href="#products">GB28181 网关</a>
+      </div>
+      <div class="foot-col">
+        <h5>技术</h5>
+        <a href="#tech">协议栈</a>
+        <a href="#tech">编解码引擎</a>
+        <a href="#pipeline">信号链路</a>
+        <a href="#scenes">行业场景</a>
+      </div>
+      <div class="foot-col">
+        <h5>联系方式</h5>
+        <ul>
+          <li>400-880-6666</li>
+          <li>machh03@qq.com</li>
+          <li> 北京 · 海淀</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 STREAMLINK INC. ALL SIGNALS RESERVED.</span>
+      <span>京ICP备 · 音视频全链路技术平台</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== 模态框 ===== -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-mask" data-close></div>
+  <div class="modal-panel corners">
+    <button class="modal-x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    <span class="mono-tag">[ REQUEST A DEMO ]</span>
+    <h3>预约产品演示</h3>
+    <p>留下联系方式，解决方案工程师将在 1 个工作日内与您联系。</p>
+    <form id="demoForm" novalidate>
+      <div class="field" id="fName">
+        <label>称谓 *</label>
+        <input type="text" name="name" placeholder="您的姓名" autocomplete="name">
+      </div>
+      <div class="field" id="fTel">
+        <label>联系电话 *</label>
+        <input type="tel" name="tel" placeholder="手机或座机号码" autocomplete="tel">
+      </div>
+      <div class="field">
+        <label>公司 / 机构</label>
+        <input type="text" name="org" placeholder="选填">
+      </div>
+      <div class="field">
+        <label>意向产品</label>
+        <select name="product" id="productSelect">
+          <option value="">请选择…</option>
+          <option value="vms">视频监控管理平台</option>
+          <option value="meeting">智能会议系统</option>
+          <option value="android">GB28181安卓推流SDK / App</option>
+          <option value="gb28181">GB28181 信令网关</option>
+          <option value="server">流媒体转发集群</option>
+          <option value="recording">录制与点播系统</option>
+        </select>
+      </div>
+      <button class="btn btn-solid" type="submit">提交预约
+        <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><use href="#i-check"/></svg>
+  <span id="toastMsg">操作成功</span>
+</div>
+
+<script>
+/* =================================================================
+   StreamLink 产品站脚本
+   模块：角标记注入 / 导航 / Canvas 监控墙 / 数字动画 / 滚动显现
+        产品轮播 / 手风琴 / 模态框 / Toast / 在线数微调
+================================================================= */
+(function(){
+  'use strict';
+
+  /* ---------- 工具 ---------- */
+  const $ = (s, c) => (c || document).querySelector(s);
+  const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ---------- 为 .corners 注入四个角标记 ---------- */
+  $$('.corners').forEach(el => {
+    for(let i = 0; i < 4; i++) el.appendChild(document.createElement('i'));
+  });
+
+  /* ---------- 导航：滚动状态 + 移动端菜单 ---------- */
+  const nav = $('#nav'), burger = $('#burger'), mMenu = $('#mMenu');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mMenu.classList.toggle('open');
+  });
+  $$('#mMenu a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('open'); mMenu.classList.remove('open');
+  }));
+
+  /* ---------- Toast ---------- */
+  const toast = $('#toast'), toastMsg = $('#toastMsg');
+  let toastTimer = null;
+  function showToast(msg, isErr){
+    toastMsg.textContent = msg;
+    toast.classList.toggle('err', !!isErr);
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  /* ---------- 模态框 ---------- */
+  const modal = $('#modal'), form = $('#demoForm'), productSelect = $('#productSelect');
+  function openModal(product){
+    if(product) productSelect.value = product;
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(){
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  $$('[data-demo]').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.product)));
+  $$('[data-close]', modal).forEach(el => el.addEventListener('click', closeModal));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = form.name.value.trim(), tel = form.tel.value.trim();
+    $('#fName').classList.toggle('err', !name);
+    $('#fTel').classList.toggle('err', !tel || !/^[\d\-\+\s]{7,20}$/.test(tel));
+    if(!name) return showToast('请填写您的称谓', true);
+    if(!tel || !/^[\d\-\+\s]{7,20}$/.test(tel)) return showToast('请填写有效的联系电话', true);
+    showToast('预约成功，工程师将在 1 个工作日内联系您');
+    form.reset(); closeModal();
+  });
+
+  /* ---------- 滚动显现 ---------- */
+  const revealIO = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); }
+  }), {threshold:.12});
+  $$('.reveal').forEach(el => revealIO.observe(el));
+
+  /* ---------- 数字滚动动画 ---------- */
+  function animateNum(el){
+    const target = parseFloat(el.dataset.target);
+    const dec = parseInt(el.dataset.decimals || '0', 10);
+    const dur = 1600, t0 = performance.now();
+    function step(t){
+      const p = Math.min((t - t0) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+      const v = target * eased;
+      el.textContent = dec ? v.toFixed(dec)
+        : Math.round(v).toLocaleString('en-US');
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  const numIO = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ animateNum(e.target); numIO.unobserve(e.target); }
+  }), {threshold:.4});
+  $$('.num').forEach(el => numIO.observe(el));
+
+  /* ---------- 跑马灯内容复制一份实现无缝滚动 ---------- */
+  const track = $('#tickerTrack');
+  track.innerHTML += track.innerHTML;
+
+  /* ---------- 在线路数实时微调（页面“活着”的细节） ---------- */
+  $$('[data-live]').forEach(el => {
+    let v = parseInt(el.dataset.live, 10);
+    setInterval(() => {
+      v += Math.round((Math.random() - .45) * 7);
+      el.textContent = v.toLocaleString('en-US');
+    }, 2600);
+  });
+
+  /* =================================================================
+     Hero Canvas 监控墙：六路模拟信号
+     模式：cam（监控画面）/ audio（音频波形）/ map（电子地图）/ play（回放）
+  ================================================================= */
+  (function wall(){
+    const wrap = $('#wallWrap'), canvas = $('#wall');
+    if(!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 0, H = 0, cssW = 0, cells = [], visible = true, frame = 0;
+
+    // 噪点缓冲：低分辨率随机灰度，拉伸绘制形成颗粒
+    const nz = document.createElement('canvas'); nz.width = 160; nz.height = 120;
+    const nctx = nz.getContext('2d');
+    const nimg = nctx.createImageData(160, 120);
+    function refreshNoise(){
+      const d = nimg.data;
+      for(let i = 0; i < d.length; i += 4){
+        const v = 40 + (Math.random() * 95 | 0);
+        d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+      }
+      nctx.putImageData(nimg, 0, 0);
+    }
+    // 扫描线：1×3 pattern
+    const sc = document.createElement('canvas'); sc.width = 1; sc.height = 3;
+    sc.getContext('2d').fillStyle = 'rgba(0,0,0,.3)';
+    sc.getContext('2d').fillRect(0, 2, 1, 1);
+    let scanPat = null;
+
+    const MODES = ['cam','cam','audio','map','cam','play'];
+    const NAMES = ['CAM-01','CAM-02','AUDIO','E-MAP','CAM-03','PLAYBACK'];
+
+    function initObjs(){
+      const arr = [], n = 2 + (Math.random() * 2 | 0);
+      for(let i = 0; i < n; i++){
+        arr.push({
+          x: Math.random(), y: .5 + Math.random() * .35,
+          w: .07 + Math.random() * .1, h: .16 + Math.random() * .22,
+          v: (Math.random() * .0014 + .0004) * (Math.random() < .5 ? -1 : 1)
+        });
+      }
+      return arr;
+    }
+
+    function layout(){
+      const r = wrap.getBoundingClientRect();
+      if(r.width < 10) return;
+      cssW = r.width;
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      W = canvas.width; H = canvas.height;
+      scanPat = ctx.createPattern(sc, 'repeat');
+      const cols = cssW < 540 ? 2 : 3;
+      const rows = 6 / cols;
+      const gap = 6 * dpr;
+      const cw = (W - gap * (cols - 1)) / cols;
+      const ch = (H - gap * (rows - 1)) / rows;
+      cells = [];
+      for(let i = 0; i < 6; i++){
+        const col = i % cols, row = (i / cols) | 0;
+        cells.push({
+          x: col * (cw + gap), y: row * (ch + gap), w: cw, h: ch,
+          mode: MODES[i], name: NAMES[i],
+          seed: Math.random(), objs: initObjs(),
+          glitch: 0, br: 3.4 + Math.random() * 2.2,
+          hue: 190 + Math.random() * 35
+        });
+      }
+    }
+
+    /* --- 各模式绘制 --- */
+    function drawCam(c){
+      const g = ctx.createLinearGradient(c.x, c.y, c.x, c.y + c.h);
+      g.addColorStop(0, 'hsl(' + (c.hue|0) + ',18%,' + (12 + c.seed * 5).toFixed(1) + '%)');
+      g.addColorStop(1, 'hsl(' + (c.hue|0) + ',20%,7%)');
+      ctx.fillStyle = g;
+      ctx.fillRect(c.x, c.y, c.w, c.h);
+      ctx.fillStyle = 'rgba(5,8,10,.72)';
+      for(const o of c.objs){
+        o.x += o.v;
+        if(o.x < -.12 || o.x > 1.02) o.v *= -1;
+        ctx.fillRect(c.x + o.x * c.w, c.y + o.y * c.h, o.w * c.w, o.h * c.h);
+      }
+    }
+    function drawAudio(c, now){
+      ctx.fillStyle = '#07090C';
+      ctx.fillRect(c.x, c.y, c.w, c.h);
+      const cy = c.y + c.h * .5;
+      ctx.lineWidth = 1.2 * dpr;
+      // 主波形
+      ctx.strokeStyle = 'rgba(54,226,160,.9)';
+      ctx.beginPath();
+      for(let px = 0; px <= c.w; px += 3 * dpr){
+        const p = px / c.w;
+        const a = Math.sin(p * 14 + now / 160) * .5 + Math.sin(p * 31 - now / 90) * .35 + (Math.random() - .5) * .5;
+        const yy = cy + a * c.h * .15;
+        px === 0 ? ctx.moveTo(c.x, yy) : ctx.lineTo(c.x + px, yy);
+      }
+      ctx.stroke();
+      // 副波形
+      ctx.strokeStyle = 'rgba(54,226,160,.22)';
+      ctx.beginPath();
+      for(let px = 0; px <= c.w; px += 4 * dpr){
+        const p = px / c.w;
+        const a = Math.sin(p * 9 - now / 220) * .4 + (Math.random() - .5) * .3;
+        const yy = cy + c.h * .17 + a * c.h * .09;
+        px === 0 ? ctx.moveTo(c.x, yy) : ctx.lineTo(c.x + px, yy);
+      }
+      ctx.stroke();
+      // 底部电平条
+      const lv = Math.min(.4 + Math.abs(Math.sin(now / 300)) * .55 + Math.random() * .06, 1);
+      const bx = c.x + 10 * dpr, bw = c.w - 20 * dpr, by = c.y + c.h - 15 * dpr;
+      ctx.fillStyle = 'rgba(54,226,160,.16)'; ctx.fillRect(bx, by, bw, 4 * dpr);
+      ctx.fillStyle = 'rgba(54,226,160,.9)'; ctx.fillRect(bx, by, bw * lv, 4 * dpr);
+    }
+    function drawMap(c, now){
+      ctx.fillStyle = '#080D12';
+      ctx.fillRect(c.x, c.y, c.w, c.h);
+      // 网格
+      ctx.strokeStyle = 'rgba(140,170,200,.07)'; ctx.lineWidth = 1;
+      const step = 22 * dpr;
+      ctx.beginPath();
+      for(let gx = c.x + step; gx < c.x + c.w; gx += step){ ctx.moveTo(gx, c.y); ctx.lineTo(gx, c.y + c.h); }
+      for(let gy = c.y + step; gy < c.y + c.h; gy += step){ ctx.moveTo(c.x, gy); ctx.lineTo(c.x + c.w, gy); }
+      ctx.stroke();
+      // 移动目标 + 呼吸圈
+      for(const o of c.objs){
+        o.x += o.v * 2;
+        if(o.x < 0 || o.x > 1) o.v *= -1;
+        const px = c.x + o.x * c.w, py = c.y + o.y * c.h * .55;
+        const pr = ((now / 800) + o.y * 9) % 1;
+        ctx.strokeStyle = 'rgba(54,226,160,' + (.5 * (1 - pr)).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(px, py, pr * 10 * dpr + 2, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#36E2A0';
+        ctx.beginPath(); ctx.arc(px, py, 2 * dpr, 0, 7); ctx.fill();
+      }
+      // 中心十字准星
+      const cx = c.x + c.w * .5, cy2 = c.y + c.h * .4, s = 14 * dpr;
+      ctx.strokeStyle = 'rgba(232,238,244,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - s, cy2); ctx.lineTo(cx - 4 * dpr, cy2);
+      ctx.moveTo(cx + 4 * dpr, cy2); ctx.lineTo(cx + s, cy2);
+      ctx.moveTo(cx, cy2 - s); ctx.lineTo(cx, cy2 - 4 * dpr);
+      ctx.moveTo(cx, cy2 + 4 * dpr); ctx.lineTo(cx, cy2 + s);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(232,238,244,.2)';
+      ctx.beginPath(); ctx.arc(cx, cy2, 10 * dpr, 0, 7); ctx.stroke();
+    }
+    function drawPlayback(c, now){
+      ctx.fillStyle = '#0A0E12';
+      ctx.fillRect(c.x, c.y, c.w, c.h);
+      // 中央播放三角
+      const cx = c.x + c.w / 2, cy = c.y + c.h * .38, s = 9 * dpr;
+      ctx.fillStyle = 'rgba(232,238,244,.85)';
+      ctx.beginPath();
+      ctx.moveTo(cx - s * .6, cy - s); ctx.lineTo(cx - s * .6, cy + s); ctx.lineTo(cx + s, cy);
+      ctx.closePath(); ctx.fill();
+      // 时间轴
+      const ty = c.y + c.h - 24 * dpr, tx0 = c.x + 10 * dpr, tw = c.w - 20 * dpr;
+      ctx.strokeStyle = 'rgba(140,160,180,.3)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for(let k = 0; k <= 8; k++){
+        const gx = tx0 + tw * k / 8;
+        ctx.moveTo(gx, ty - 3 * dpr); ctx.lineTo(gx, ty + 3 * dpr);
+      }
+      ctx.moveTo(tx0, ty); ctx.lineTo(tx0 + tw, ty);
+      ctx.stroke();
+      // 进度 + 游标
+      const p = (now / 9000) % 1;
+      ctx.strokeStyle = '#36E2A0'; ctx.lineWidth = 2 * dpr;
+      ctx.beginPath(); ctx.moveTo(tx0, ty); ctx.lineTo(tx0 + tw * p, ty); ctx.stroke();
+      ctx.fillStyle = '#36E2A0';
+      ctx.fillRect(tx0 + tw * p - dpr, ty - 6 * dpr, 2 * dpr, 12 * dpr);
+    }
+
+    /* --- HUD 覆层 --- */
+    function drawHUD(c, now){
+      const fs = Math.max(9, Math.min(11, c.w / dpr / 12)) * dpr;
+      ctx.font = '500 ' + fs + 'px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'top';
+      const pad2 = 8 * dpr;
+      // 左上：通道名
+      ctx.fillStyle = 'rgba(232,238,244,.88)';
+      ctx.fillText(c.name, c.x + pad2, c.y + pad2);
+      // REC 闪烁圆点（仅摄像头通道）
+      if(c.mode === 'cam' && ((now / 500) | 0) % 2 === 0){
+        ctx.fillStyle = '#FF5A5A';
+        ctx.beginPath();
+        ctx.arc(c.x + pad2 + ctx.measureText(c.name).width + 8 * dpr + fs * .3,
+                c.y + pad2 + fs * .5, fs * .3, 0, 7);
+        ctx.fill();
+      }
+      // 右上：实时时间码 25fps
+      const d = new Date();
+      const tc = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ':' + pad(frame % 25);
+      ctx.fillStyle = 'rgba(54,226,160,.75)';
+      ctx.textAlign = 'right';
+      ctx.fillText(tc, c.x + c.w - pad2, c.y + pad2);
+      ctx.textAlign = 'left';
+      // 底部：通道信息
+      const info = c.mode === 'audio' ? '48kHz · AAC'
+        : c.mode === 'map' ? 'GIS · ONLINE'
+        : c.mode === 'play' ? '00:12:47 / 02:00:00'
+        : 'H.265 · ' + c.br.toFixed(1) + 'Mb';
+      ctx.fillStyle = 'rgba(120,136,150,.85)';
+      ctx.fillText(info, c.x + pad2, c.y + c.h - pad2 - fs);
+    }
+
+    function drawCell(c, now){
+      ctx.save();
+      ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip();
+      if(c.mode === 'audio') drawAudio(c, now);
+      else if(c.mode === 'map') drawMap(c, now);
+      else if(c.mode === 'play') drawPlayback(c, now);
+      else drawCam(c);
+      // 噪点（glitch 时增强）
+      ctx.globalAlpha = c.glitch > 0 ? .22 : .09;
+      const sx = (c.seed * 97 | 0) % 50, sy = (c.seed * 53 | 0) % 30;
+      ctx.drawImage(nz, sx, sy,
+        Math.max(40, Math.min(120, c.w / dpr | 0)), Math.max(30, Math.min(90, c.h / dpr | 0)),
+        c.x, c.y, c.w, c.h);
+      ctx.globalAlpha = 1;
+      // 扫描线
+      ctx.fillStyle = scanPat;
+      ctx.fillRect(c.x, c.y, c.w, c.h);
+      // 信号干扰条
+      if(c.glitch > 0){
+        c.glitch--;
+        ctx.fillStyle = 'rgba(54,226,160,.12)';
+        ctx.fillRect(c.x, c.y + Math.random() * c.h, c.w, (2 + Math.random() * 6) * dpr);
+        ctx.fillStyle = 'rgba(255,90,120,.1)';
+        ctx.fillRect(c.x, c.y + Math.random() * c.h, c.w, (2 + Math.random() * 8) * dpr);
+      } else if(Math.random() < .004){
+        c.glitch = 3 + Math.random() * 5;
+      }
+      drawHUD(c, now);
+      ctx.restore();
+    }
+
+    function loop(now){
+      if(visible && cells.length){
+        frame++;
+        refreshNoise();
+        ctx.fillStyle = '#06090C';
+        ctx.fillRect(0, 0, W, H);
+        for(const c of cells) drawCell(c, now);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // 只在面板进入视口时绘制，节省资源
+    new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), {threshold:.05})
+      .observe(wrap);
+
+    let rT;
+    window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(layout, 150); });
+    layout();
+    requestAnimationFrame(loop);
+  })();
+
+  /* =================================================================
+     产品轮播：自动播放 / 进度条 / 箭头 / 指示器 / 拖拽 / 键盘
+  ================================================================= */
+  (function carousel(){
+    const root = $('#carousel'), trackEl = $('#carTrack');
+    const slides = $$('.slide', trackEl);
+    const dotsBox = $('#carDots'), bar = $('#carBar'), idxEl = $('#carIdx');
+    const DUR = 6000;
+    let idx = 0, paused = false, autoT = 0, last = performance.now();
+    let dragging = false, dragX = 0, delta = 0;
+
+    $('#carTotal').textContent = pad(slides.length);
+    // 生成指示器
+    slides.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.className = 'car-dot' + (i === 0 ? ' on' : '');
+      b.setAttribute('aria-label', '切换到产品 ' + (i + 1));
+      b.addEventListener('click', () => go(i));
+      dotsBox.appendChild(b);
+    });
+    const dots = $$('.car-dot', dotsBox);
+
+    function render(){
+      trackEl.style.transition = dragging ? 'none' : '';
+      trackEl.style.transform = dragging
+        ? 'translateX(calc(' + (-idx * 100) + '% + ' + delta + 'px))'
+        : 'translateX(' + (-idx * 100) + '%)';
+    }
+    function go(n){
+      idx = ((n % slides.length) + slides.length) % slides.length;
+      autoT = 0;
+      delta = 0;
+      render();
+      dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+      idxEl.textContent = pad(idx + 1);
+    }
+    $('#carPrev').addEventListener('click', () => go(idx - 1));
+    $('#carNext').addEventListener('click', () => go(idx + 1));
+
+    // 悬停暂停自动播放
+    root.addEventListener('mouseenter', () => paused = true);
+    root.addEventListener('mouseleave', () => paused = false);
+
+    // 拖拽 / 触摸滑动
+    trackEl.addEventListener('pointerdown', e => {
+      dragging = true; dragX = e.clientX; delta = 0;
+      trackEl.setPointerCapture(e.pointerId);
+      render();
+    });
+    trackEl.addEventListener('pointermove', e => {
+      if(!dragging) return;
+      delta = e.clientX - dragX;
+      render();
+    });
+    function endDrag(){
+      if(!dragging) return;
+      dragging = false;
+      const th = 60;
+      if(delta < -th) go(idx + 1);
+      else if(delta > th) go(idx - 1);
+      else go(idx);
+    }
+    trackEl.addEventListener('pointerup', endDrag);
+    trackEl.addEventListener('pointercancel', endDrag);
+
+    // 键盘左右切换（输入框聚焦时忽略）
+    document.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if(e.key === 'ArrowLeft') go(idx - 1);
+      if(e.key === 'ArrowRight') go(idx + 1);
+    });
+
+    // 自动播放主循环 + 进度条
+    function loop(now){
+      const dt = Math.min(now - last, 100);
+      last = now;
+      if(!paused && !dragging){
+        autoT += dt;
+        if(autoT >= DUR) go(idx + 1);
+      }
+      bar.style.transform = 'scaleX(' + Math.min(autoT / DUR, 1) + ')';
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    render();
+  })();
+
+  /* ---------- 核心技术手风琴（单开模式） ---------- */
+  $$('.acc-head').forEach(head => {
+    head.addEventListener('click', () => {
+      const item = head.parentElement;
+      const wasOpen = item.classList.contains('open');
+      $$('.acc').forEach(a => {
+        a.classList.remove('open');
+        $('.acc-head', a).setAttribute('aria-expanded', 'false');
+      });
+      if(!wasOpen){
+        item.classList.add('open');
+        head.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+})();
+</script>
 </body>
 </html>
